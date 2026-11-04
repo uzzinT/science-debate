@@ -338,6 +338,7 @@ async function firebaseStore() {
     on: (p, cb, err) => { const ref = db.ref(p), f = s => cb(s.val()); ref.on('value', f, e => err && err(e)); return () => ref.off('value', f); },
     set: (p, v) => db.ref(p).set(v),
     update: (p, v) => db.ref(p).update(v),
+    signOut: () => firebase.auth().signOut(),
     push: (p, v) => db.ref(p).push(v),
     onConnection: cb => db.ref('.info/connected').on('value', s => cb(!!s.val()))
   };
@@ -372,6 +373,7 @@ function demoStore() {
     on: (p, cb) => { const s = { p, cb, last: undefined }; subs.push(s); setTimeout(fire); return () => subs.splice(subs.indexOf(s), 1); },
     set,
     update: (p, v) => Promise.all(Object.entries(v).map(([k, x]) => set(`${p}/${k}`, x))),
+    signOut: () => { try { sessionStorage.removeItem(KEY + '-uid'); } catch {} return Promise.resolve(); },
     push: (p, v) => set(`${p}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, v),
     onConnection: cb => cb(true)
   };
@@ -653,6 +655,7 @@ function statsHTML() {
 function renderTeacher() {
   if (!S.loaded.owner || !S.loaded.config) return;
   if (!S.owner) return show(errorView('토론방을 찾을 수 없어요', '입장 코드를 확인하거나 첫 화면에서 새 토론을 열어 주세요.'));
+  if (S.owner !== store.uid) return show(errorView('이 기기에서는 관리할 수 없는 토론방이에요', '토론방을 만든 기기와 브라우저에서만 선생님 화면을 열 수 있어요. 로그아웃한 뒤에는 다시 관리할 수 없어요.'));
   if (!$('#t-main')) teacherShell();
   S.view ||= STAGE_VIEW[stage()];
   const live = STAGE_VIEW[stage()];
@@ -680,6 +683,7 @@ function teacherShell() {
       <div class="t-brand"><span class="display">과학 윤리 키보드 토론</span>
         <span class="pill">입장 코드 <b>${esc(ROOM)}</b></span>
         <button class="btn" id="qrbtn" data-act="qr">입장 QR</button></div>
+      <button class="btn" data-act="logout">로그아웃</button>
     </header>
     <section class="box qrbox" id="qrbox" hidden>${qrImg()}
       <div><p class="eyebrow">입장 코드</p><p class="code">${esc(ROOM)}</p><p class="url">${esc(joinURL())}</p></div></section>
@@ -832,6 +836,12 @@ const ACTS = {
   view: b => { S.view = b.dataset.v; render(); },
   qr: () => { S.qrOpen = !S.qrOpen; render(); },
   real: () => { S.showReal = !S.showReal; render(); },
+  // 로그아웃하면 이 브라우저의 익명 계정이 바뀌어서, 같은 주소로 다시 와도 이 방의 선생님 권한이 없음
+  logout: async () => {
+    if (!confirm('로그아웃하면 이 기기에서 이 토론방을 다시 관리할 수 없어요. 학생 본명, 통계, 메시지 삭제도 더 볼 수 없어요.\n\n로그아웃할까요?')) return;
+    await store.signOut().catch(() => {});
+    location.href = location.pathname + (params.has('demo') ? '?demo' : '');
+  },
   close: () => setState({ closed: !S.state?.closed }),
   start: () => setState({ stage: 'debate' }),
   finish: () => setState({ stage: 'end', timer: null }),
