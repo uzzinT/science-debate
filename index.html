@@ -337,6 +337,7 @@ async function firebaseStore() {
     uid: cred.user.uid, offset: 0,
     on: (p, cb, err) => { const ref = db.ref(p), f = s => cb(s.val()); ref.on('value', f, e => err && err(e)); return () => ref.off('value', f); },
     set: (p, v) => db.ref(p).set(v),
+    update: (p, v) => db.ref(p).update(v),
     push: (p, v) => db.ref(p).push(v),
     onConnection: cb => db.ref('.info/connected').on('value', s => cb(!!s.val()))
   };
@@ -370,6 +371,7 @@ function demoStore() {
     uid, offset: 0,
     on: (p, cb) => { const s = { p, cb, last: undefined }; subs.push(s); setTimeout(fire); return () => subs.splice(subs.indexOf(s), 1); },
     set,
+    update: (p, v) => Promise.all(Object.entries(v).map(([k, x]) => set(`${p}/${k}`, x))),
     push: (p, v) => set(`${p}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, v),
     onConnection: cb => cb(true)
   };
@@ -422,25 +424,29 @@ function renderLanding() {
         <label for="code">입장 코드 6자리</label>
         <input id="code" inputmode="numeric" maxlength="6" autocomplete="off" required pattern="[0-9]{6}">
         <button class="btn primary">입장</button></form>
-      <div class="box"><h2>선생님</h2><p class="status">토론방을 새로 열면 입장 코드와 QR이 만들어져요.</p>
-        <button id="create" class="btn">새 토론 열기</button></div>
+      <form id="createForm" class="box"><h2>선생님</h2><p class="status">토론방을 새로 열면 입장 코드와 QR이 만들어져요.</p>
+        ${DEMO ? '<p class="status">체험 모드에서는 비밀번호 없이 열 수 있어요.</p>'
+          : '<label for="tpw">선생님 비밀번호</label><input id="tpw" type="password" inputmode="numeric" autocomplete="off" required>'}
+        <button id="create" class="btn">새 토론 열기</button></form>
     </div></section>`);
   $('#join').onsubmit = e => { e.preventDefault(); go('room=' + $('#code').value); };
-  $('#create').onclick = createRoom;
+  $('#createForm').onsubmit = e => { e.preventDefault(); createRoom($('#tpw')?.value.trim() || ''); };
 }
 
-async function createRoom() {
-  for (let i = 0; i < 10; i++) {
+// 비밀번호는 코드에 없음: 보안 규칙이 서버에 저장된 값(teacherKey)과 비교해서 맞을 때만 방을 만들게 함
+async function createRoom(pw) {
+  const btn = $('#create'); btn.disabled = true;
+  for (let i = 0; i < 2; i++) {
     const code = String(Math.floor(100000 + Math.random() * 900000));
     try {
-      // 이미 쓰이는 코드면 보안 규칙이 거절하므로 다른 코드로 다시 시도
-      await store.set(`rooms/${code}/owner`, store.uid);
+      await store.update(`rooms/${code}`, DEMO ? { owner: store.uid } : { owner: store.uid, key: pw });
       await store.set(`rooms/${code}/config`, { topic: { motion: PRESETS[0].motion, background: PRESETS[0].background }, banned: DEFAULT_BANNED });
       await store.set(`rooms/${code}/state`, { stage: 'join' });
       return go(`teacher&room=${code}`);
     } catch {}
   }
-  toast('토론방을 열지 못했어요. Firebase 설정과 보안 규칙을 확인해 주세요.');
+  btn.disabled = false;
+  toast(DEMO ? '토론방을 열지 못했어요. 새로고침 후 다시 해 주세요.' : '비밀번호가 맞지 않아요. 다시 확인해 주세요.');
 }
 
 /* ---------- 공통 조각 ---------- */

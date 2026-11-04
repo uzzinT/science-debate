@@ -4,7 +4,10 @@
       "$room": {
         "owner": {
           ".read": "auth != null",
-          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid && root.child('teacherKey').exists() && newData.parent().child('key').val() === root.child('teacherKey').val()"
+        },
+        "key": {
+          ".write": "auth != null && !data.exists() && newData.val() === root.child('teacherKey').val()"
         },
         "state": {
           ".read": "auth != null",
@@ -21,14 +24,14 @@
         "real": {
           ".read": "auth != null && root.child('rooms').child($room).child('owner').val() === auth.uid",
           "$uid": {
-            ".write": "auth != null && $uid === auth.uid && root.child('rooms').child($room).child('state').child('closed').val() !== true",
+            ".write": "auth != null && $uid === auth.uid && root.child('rooms').child($room).child('owner').exists() && root.child('rooms').child($room).child('state').child('closed').val() !== true",
             ".validate": "newData.isString() && newData.val().length <= 20"
           }
         },
         "players": {
           ".read": "auth != null",
           "$uid": {
-            ".write": "auth != null && $uid === auth.uid && (data.exists() || root.child('rooms').child($room).child('state').child('closed').val() !== true)"
+            ".write": "auth != null && $uid === auth.uid && root.child('rooms').child($room).child('owner').exists() && (data.exists() || root.child('rooms').child($room).child('state').child('closed').val() !== true)"
           }
         },
         "chats": {
