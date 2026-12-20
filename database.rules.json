@@ -31,7 +31,14 @@
         "players": {
           ".read": "auth != null",
           "$uid": {
-            ".write": "auth != null && $uid === auth.uid && root.child('rooms').child($room).child('owner').exists() && (data.exists() || root.child('rooms').child($room).child('state').child('closed').val() !== true)"
+            ".write": "auth != null && (($uid === auth.uid && root.child('rooms').child($room).child('owner').exists() && (data.exists() || root.child('rooms').child($room).child('state').child('closed').val() !== true)) || (data.exists() && root.child('rooms').child($room).child('owner').val() === auth.uid))"
+          }
+        },
+        "notes": {
+          ".read": "auth != null && root.child('rooms').child($room).child('owner').val() === auth.uid",
+          "$uid": {
+            ".write": "auth != null && root.child('rooms').child($room).child('owner').val() === auth.uid",
+            ".validate": "newData.isString() && newData.val().length <= 1000"
           }
         },
         "chats": {
