@@ -195,9 +195,10 @@ textarea{line-height:1.7}
 .tabs button[aria-selected="true"]{color:#fff;background:var(--civic);font-weight:600}
 .tabs button[aria-selected="true"] .live.idle{background:#fff;color:var(--civic)}
 .tabs button[aria-selected="true"]{background:var(--house)}
-.reveal-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 8px}
+.reveal-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 8px;min-height:62px;box-sizing:border-box;background:var(--civic-soft);border-radius:10px;padding:10px 14px}
 .reveal-row:empty{display:none}
-.reveal-row.on{background:var(--gold-soft);border-radius:10px;padding:10px 14px}
+.reveal-row.on{background:var(--gold-soft)}
+.reveal-row .live.shown{background:var(--civic);color:#fff}
 .reveal-row .btn{margin-left:auto}
 .stage-row{min-height:44px;align-items:center}
 .stage-row .btn{padding:.6em 1.3em}
@@ -836,7 +837,7 @@ async function createRoom(pw, cls = '') {
     try {
       await store.update(`rooms/${code}`, DEMO ? { owner: store.uid } : { owner: store.uid, key: pw });
       await store.set(`rooms/${code}/config`, { topic: { motion: PRESETS[0].motion, background: PRESETS[0].background }, banned: DEFAULT_BANNED, ...(cls ? { label: cls } : {}) });
-      await store.set(`rooms/${code}/state`, { stage: 'join' });
+      await store.set(`rooms/${code}/state`, { stage: 'join', topicHidden: true });
       rememberRoom(code, cls);
       try { localStorage.removeItem(LIB_KEY); } catch {} // 새 토론방은 AI로 만든 주제 없이 시작 (교과서 주제는 그대로)
       return go(`teacher&room=${code}`);
@@ -1269,7 +1270,7 @@ const VIEWS = {
       const hid = !!S.state?.topicHidden;
       $('#revealRow').innerHTML = !joinSt ? '' : hid
         ? `<span class="live idle">학생에게 주제 숨김</span><span class="status">학생 화면에는 "곧 주제가 공개돼요"만 보여요.</span><button class="btn primary" data-act="topicShow">주제 공개</button>`
-        : `<span class="status">학생 화면에 주제가 보이고 있어요.</span><button class="btn" data-act="topicHide">학생에게 주제 숨기기</button>`;
+        : `<span class="live shown">학생에게 주제 공개됨</span><span class="status">학생 화면에 주제가 보이고 있어요.</span><button class="btn" data-act="topicHide">주제 숨기기</button>`;
       $('#revealRow').classList.toggle('on', hid);
       $('#commonTopic').hidden = false;
       $('#motionLabel').textContent = pr || ch ? '주제 문장 (새로 쓰거나, 위 목록에서 불러와 고쳐요)' : '주제 문장';
