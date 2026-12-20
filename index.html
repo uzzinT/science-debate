@@ -706,20 +706,25 @@ function demoStore() {
   const fire = () => { const d = read(); subs.forEach(s => { const j = JSON.stringify(get(d, s.p)); if (j !== s.last) { s.last = j; s.cb(JSON.parse(j)); } }); };
   if (ch) ch.onmessage = fire;
   addEventListener('storage', fire);
-  const set = (p, v) => {
-    const d = read(), ks = p.split('/');
-    let o = d;
-    ks.slice(0, -1).forEach(k => { o = o[k] = (o[k] && typeof o[k] === 'object') ? o[k] : {}; });
-    if (v == null) delete o[ks.at(-1)]; else o[ks.at(-1)] = v;
+  // 여러 경로를 한 번에 써서 Firebase update처럼 중간 상태가 보이지 않게
+  const put = entries => {
+    const d = read();
+    for (const [p, v] of entries) {
+      const ks = p.split('/');
+      let o = d;
+      ks.slice(0, -1).forEach(k => { o = o[k] = (o[k] && typeof o[k] === 'object') ? o[k] : {}; });
+      if (v == null) delete o[ks.at(-1)]; else o[ks.at(-1)] = v;
+    }
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { return Promise.reject(new Error('storage')); }
     ch && ch.postMessage(1); fire();
     return Promise.resolve();
   };
+  const set = (p, v) => put([[p, v]]);
   return {
     uid, offset: 0,
     on: (p, cb) => { const s = { p, cb, last: undefined }; subs.push(s); setTimeout(fire); return () => subs.splice(subs.indexOf(s), 1); },
     set,
-    update: (p, v) => Promise.all(Object.entries(v).map(([k, x]) => set(`${p}/${k}`, x))),
+    update: (p, v) => put(Object.entries(v).map(([k, x]) => [`${p}/${k}`, x])),
     signOut: () => { try { sessionStorage.removeItem(KEY + '-uid'); } catch {} return Promise.resolve(); },
     push: (p, v) => set(`${p}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, v),
     onConnection: cb => cb(true)
@@ -1706,11 +1711,12 @@ button{justify-self:start;font:inherit;font-size:16px;font-weight:600;padding:10
     if (v === cur || stage() !== 'join') return;
     const picked = Object.values(S.players || {}).some(p => stanceOf(p) || p.topic);
     if (picked && !confirm('주제 방식을 바꾸면 학생들이 고른 입장과 주제가 모두 지워지고 처음부터 다시 골라요. 바꿀까요?')) return;
-    if (!(await write('config/perRoom', v === 'room')) || !(await write('config/choose', v === 'choose'))) return;
-    if (v === 'choose' && !choices().length) { // 처음이면 주제 목록 앞쪽 3개를 미리 체크
-      const first = allTopics().slice(0, 3).map(t => ({ motion: t.motion, background: t.background || '' }));
-      await write('config/choices', first);
-    }
+    // 방식 값들을 한 번에 저장: 따로 쓰면 그 사이 잠깐 '모든 방 같은 주제'로 보임
+    const patch = { perRoom: v === 'room', choose: v === 'choose' };
+    if (v === 'choose' && !choices().length) // 처음이면 주제 목록 앞쪽 3개를 미리 체크
+      patch.choices = allTopics().slice(0, 3).map(t => ({ motion: t.motion, background: t.background || '' }));
+    if (!(await Promise.resolve().then(() => store.update(`rooms/${ROOM}/config`, patch)).then(() => true)
+      .catch(() => { toast('저장하지 못했어요. 연결을 확인하고 다시 해 주세요.'); return false; }))) return;
     await clearStances(Object.keys(S.players || {}), true); drawAITopics();
   },
   saveChoices: async () => {
