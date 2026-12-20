@@ -853,7 +853,7 @@ function teacherShell() {
       <p class="status">AI 주제 만들기와 세특 작성에 Google Gemini 무료 API 키를 써요. Google AI Studio(aistudio.google.com)에서 만든 키를 넣어 주세요. 키는 이 기기의 브라우저에만 저장되고 학생이나 다른 기기로 보내지지 않아요. 로그아웃하면 함께 지워져요.</p>
       <p class="status">무료 키로 보낸 내용은 Google이 서비스 개선에 쓸 수 있어요. 그래서 학번·이름·가명은 보내지 않아요. 무료라 하루 쓸 수 있는 횟수에 한도가 있어요.</p>
       <label for="aikey">Gemini API 키</label>
-      <div class="row"><input id="aikey" type="password" autocomplete="off" placeholder="AIza..." style="flex:1 1 260px;width:auto">
+      <div class="row"><input id="aikey" type="password" autocomplete="off" placeholder="AI Studio에서 복사한 키" style="flex:1 1 260px;width:auto">
         <button class="btn primary" data-act="aiSave">저장</button><button class="btn" data-act="aiClear">지우기</button></div>
       <p class="status" id="aiSt"></p></section>
     <section class="box qrbox" id="qrbox" hidden>${qrImg()}
@@ -1278,11 +1278,17 @@ const ACTS = {
   view: b => { S.view = b.dataset.v; render(); },
   qr: () => { S.qrOpen = !S.qrOpen; render(); },
   ai: () => { S.aiOpen = !S.aiOpen; render(); if (S.aiOpen) $('#aikey').focus(); },
-  aiSave: () => {
-    const k = $('#aikey').value.trim();
-    if (!/^AIza[\w-]{20,}$/.test(k)) return toast('Gemini API 키는 AIza 로 시작해요. 다시 확인해 주세요.');
+  // 형식으로 거르지 않고, 저장할 때 Google에 실제로 물어봐서 쓸 수 있는 키인지 확인
+  aiSave: async b => {
+    const k = $('#aikey').value.replace(/[\s"'`]/g, '');
+    if (k.length < 20) return toast('키가 너무 짧아요. AI Studio에서 복사 버튼으로 키 전체를 복사해 주세요.');
+    b.disabled = true; $('#aiSt').textContent = '키를 확인하는 중이에요…';
+    modelCache = null;
+    try { await geminiModels(k); }
+    catch (e) { b.disabled = false; $('#aiSt').textContent = e instanceof TypeError ? 'Google에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.' : e.message; return; }
+    b.disabled = false;
     try { localStorage.setItem(AI_KEY, k); } catch { return toast('키를 저장하지 못했어요.'); }
-    $('#aikey').value = ''; S.aiOpen = false; toast('API 키를 저장했어요.'); render();
+    $('#aikey').value = ''; S.aiOpen = false; toast('키가 확인돼서 저장했어요. 이제 AI 기능을 쓸 수 있어요.'); render();
   },
   aiClear: () => { try { localStorage.removeItem(AI_KEY); } catch {} toast('API 키를 지웠어요.'); render(); },
   mode: async b => {
