@@ -707,13 +707,15 @@ function watchChat() {
 
 function show(html) { root.innerHTML = html; }
 function errorView(title, msg) {
-  return `<section class="landing"><h1 class="display">${esc(title)}</h1><p class="lead">${esc(msg)}</p><p><a class="btn" href="?${params.has('demo') ? 'demo' : ''}">첫 화면으로</a></p></section>`;
+  return `<section class="landing"><h1 class="display">${esc(title)}</h1><p class="lead">${esc(msg)}</p><p><a class="btn" href="?home=${Date.now()}${params.has('demo') ? '&demo' : ''}">첫 화면으로</a></p></section>`;
 }
 function myRooms() { try { return JSON.parse(localStorage.getItem(MINE_KEY)) || []; } catch { return []; } }
 function rememberRoom(code) {
   const list = [{ code, at: Date.now() }, ...myRooms().filter(r => r.code !== code)].slice(0, 8);
   try { localStorage.setItem(MINE_KEY, JSON.stringify(list)); } catch {}
 }
+// 첫 화면으로: 브라우저가 예전 첫 화면을 그대로 보여 주지 않게 주소에 시각을 붙여 새로 받아 옴
+function goHome() { location.href = location.pathname + '?home=' + Date.now() + (params.has('demo') ? '&demo' : ''); }
 function go(q) { location.search = '?' + q + (params.has('demo') ? '&demo' : ''); }
 function joinURL() { return location.href.split('?')[0] + '?room=' + ROOM + (params.has('demo') ? '&demo' : ''); }
 
@@ -1577,19 +1579,19 @@ const ACTS = {
     if (prompt(`정말 지우려면 입장 코드 ${ROOM}를 입력해 주세요.`)?.trim() !== ROOM) return toast('입장 코드가 달라서 지우지 않았어요.');
     try { await store.set(`rooms/${ROOM}`, null); }
     catch { return toast('지우지 못했어요. 새 보안 규칙을 올렸는지 확인해 주세요.'); }
-    try { localStorage.setItem(MINE_KEY, JSON.stringify(myRooms().filter(r => r.code !== ROOM))); } catch {}
+    try { localStorage.setItem(MINE_KEY, JSON.stringify(myRooms().filter(r => r.code !== ROOM))); localStorage.removeItem(LIB_KEY); } catch {}
     alert('토론방을 지웠어요. 서버에 이 방의 기록이 남아 있지 않아요.');
-    location.href = location.pathname + (params.has('demo') ? '?demo' : '');
+    goHome();
   },
   newRoom: () => { // 로그인은 그대로 두고 첫 화면으로: 이 토론방은 아래 "내가 연 토론"에서 다시 열 수 있음
-    if (!confirm('첫 화면으로 가서 새 토론방을 열어요. 지금 토론방은 지워지지 않고, 첫 화면의 "내가 연 토론"에서 다시 열 수 있어요. 갈까요?')) return;
-    location.href = location.pathname + (params.has('demo') ? '?demo' : '');
+    if (!confirm('새 토론방을 만들러 첫 화면으로 가요.\n\n지금 토론방은 그대로 남아 있어요. 첫 화면 아래쪽 "내가 연 토론"에서 입장 코드를 누르면 다시 돌아올 수 있어요.')) return;
+    goHome();
   },
   logout: async () => {
     if (!confirm('로그아웃하면 이 기기에서 이 토론방을 다시 관리할 수 없어요. 학생 본명, 통계, 세특, 메시지 삭제도 더 볼 수 없고, 이 기기에 저장한 AI API 키도 지워져요. 엑셀 내보내기를 먼저 해 두세요.\n\n로그아웃할까요?')) return;
     try { localStorage.removeItem(AI_KEY); localStorage.removeItem(MINE_KEY); } catch {}
     await store.signOut().catch(() => {});
-    location.href = location.pathname + (params.has('demo') ? '?demo' : '');
+    goHome();
   },
   close: () => setState({ closed: !S.state?.closed }),
   start: () => setState({ stage: 'debate' }),
