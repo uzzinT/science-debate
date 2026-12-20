@@ -195,11 +195,20 @@ textarea{line-height:1.7}
 .tabs button[aria-selected="true"]{color:#fff;background:var(--civic);font-weight:600}
 .tabs button[aria-selected="true"] .live.idle{background:#fff;color:var(--civic)}
 .tabs button[aria-selected="true"]{background:var(--house)}
+.reveal-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 8px}
+.reveal-row:empty{display:none}
+.reveal-row.on{background:var(--gold-soft);border-radius:10px;padding:10px 14px}
+.reveal-row .btn{margin-left:auto}
+.stage-row{min-height:44px;align-items:center}
+.stage-row .btn{padding:.6em 1.3em}
+.stage-row .live{font-size:.85em;padding:.3em .8em}
 .live{font-size:.72em;font-weight:700;background:var(--gold);color:var(--house);border-radius:999px;padding:.05em .55em}
 .live.idle{background:var(--civic)}
 .qrbox{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
 .qrbox img{width:220px;height:220px;image-rendering:pixelated}
-.qrbox .url{font-size:1.1rem;word-break:break-all;margin:0}
+.qrbox .url{font-size:1.1rem;word-break:break-all;margin:0;line-height:1.5}
+.qrbox .eyebrow{margin:0 0 6px}
+.qrbox .qr-btns{margin-top:16px}
 .qrbox .qr-close{display:none}
 /* 입장 QR 전체 화면: 교실 화면에 크게 */
 .qrbox.qr-full{position:fixed;inset:0;z-index:40;border-radius:0;justify-content:center;align-content:center;gap:5vw;padding:4vh 4vw;background:#fff}
@@ -211,7 +220,7 @@ textarea{line-height:1.7}
 .qrbox.qr-full .url{font-size:min(1.6vw,2.6vh);max-width:40vw}
 .qrbox.qr-full .qr-btns{display:none}
 .qrbox.qr-full .qr-close{display:inline-block;margin-top:3vh}
-.qrbox .code{font-family:var(--display);font-weight:600;letter-spacing:-.01em;font-size:3.5rem;color:var(--brand);line-height:1;margin:0}
+.qrbox .code{font-family:var(--display);font-weight:600;letter-spacing:-.01em;font-size:3.5rem;color:var(--brand);line-height:1.1;margin:0 0 10px}
 .counts{display:flex;flex-wrap:wrap;gap:8px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 @media (max-width:900px){.grid2{grid-template-columns:1fr}}
@@ -241,6 +250,9 @@ textarea{line-height:1.7}
 .flow .d{font-size:.85rem;font-weight:700}
 .moves{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9em;color:var(--muted)}
 .moves b{color:var(--ink)}
+.muted-tag{font-size:.72em;font-weight:700;color:var(--con);border:1px solid currentColor;border-radius:999px;padding:0 .5em;flex:none}
+.stu-acts{display:grid;gap:8px}
+.stu-acts .btn{padding:.75em 1em;font-size:1rem}
 .mv-btn{margin-left:auto;border:0;background:transparent;color:var(--muted);line-height:0;padding:5px;flex:none;border-radius:50%;cursor:pointer}
 .mv-btn:hover,.mv-btn:focus-visible{background:var(--gold-soft);color:var(--ink)}
 .who-moved{width:100%;border-collapse:collapse;font-size:.92em}
@@ -374,7 +386,7 @@ const pool = () => {
 // 나를 뺀 인원 기준으로, s를 고르면 차이가 허용치를 넘는지 (이미 s인 학생은 막지 않음)
 const othersWith = s => pool().filter(([u, p]) => u !== store.uid && stanceOf(p) === s).length;
 const sideFull = s => S.players?.[store.uid]?.stance !== s && othersWith(s) + 1 - othersWith(s === 'pro' ? 'con' : 'pro') > gapLimit();
-// 학번 순 정렬: real 값은 "30301 김민수" 꼴. 본명을 못 읽으면 들어온 순서
+// 학번 순 정렬: real 값은 "10301 김민수" 꼴. 본명을 못 읽으면 들어온 순서
 const realStr = u => String(S.real?.[u] || '');
 const sidOf = u => realStr(u).split(' ')[0] || '';
 const nameOf = u => realStr(u).split(' ').slice(1).join(' ');
@@ -569,7 +581,13 @@ function tick() {
     el.classList.toggle('soon', !!end && left > 0 && left <= 30000);
   });
   const btn = $('#send button'), box = $('#msg');
-  if (btn) { btn.disabled = timeUp(); box.placeholder = timeUp() ? '제한시간이 끝났어요.' : '근거를 들어 의견을 써 주세요 (200자까지)'; }
+  if (btn) sendBoxState(btn, box);
+}
+// 보내기 칸: 선생님이 채팅을 막았거나 제한시간이 끝나면 못 씀
+function sendBoxState(btn, box) {
+  const mu = !!S.muted?.[store?.uid], up = timeUp();
+  btn.disabled = mu || up; box.disabled = mu;
+  box.placeholder = mu ? '선생님이 채팅을 잠시 막았어요. 대화는 계속 읽을 수 있어요.' : up ? '제한시간이 끝났어요.' : '근거를 들어 의견을 써 주세요 (200자까지)';
 }
 setInterval(tick, 500);
 // 선생님 화면: 타이머를 새 창에 크게 (그 창을 교실 화면으로 옮겨 띄움)
@@ -720,7 +738,7 @@ function demoStore() {
   if (!ROOM) return params.has('dash') ? renderDash() : renderLanding();
   const base = `rooms/${ROOM}`;
   // 학생은 자기 방 대화만 구독 (보안 규칙도 자기 방만 읽게 막음)
-  for (const k of ['owner', 'state', 'config', 'players', 'assign', ...(TEACHER ? ['chats'] : [])])
+  for (const k of ['owner', 'state', 'config', 'players', 'assign', 'muted', ...(TEACHER ? ['chats'] : [])])
     store.on(`${base}/${k}`, v => { S[k] = v; S.loaded[k] = true; if (k === 'assign' && !TEACHER) watchChat(); render(); });
   if (TEACHER) store.on(`${base}/real`, v => { S.real = v; S.realErr = false; render(); }, () => { S.realErr = true; render(); });
   // 세특은 선생님만 읽고 쓸 수 있음 (보안 규칙의 notes)
@@ -893,7 +911,7 @@ function studentLayout(me, st, n) {
       <p class="eyebrow">입장 코드 ${esc(ROOM)}</p><h1 class="display">토론 참가 등록</h1>
       <form id="reg" style="display:grid;gap:10px">
         <label for="sid">학번 (숫자 5자리)</label>
-        <input id="sid" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" required autocomplete="off" placeholder="예: 30301">
+        <input id="sid" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" required autocomplete="off" placeholder="예: 10301">
         <label for="nm">이름</label>
         <input id="nm" maxlength="10" required autocomplete="off" placeholder="예: 김민수">
         <p class="status">학번과 이름은 선생님만 볼 수 있어요. 친구들에게는 자동으로 정해지는 가명만 보여요.</p>
@@ -902,7 +920,7 @@ function studentLayout(me, st, n) {
     $('#reg').onsubmit = async e => {
       e.preventDefault();
       const sid = $('#sid').value.trim(), name = $('#nm').value.replace(/\s+/g, ' ').trim();
-      if (!/^\d{5}$/.test(sid)) return toast('학번은 30301처럼 숫자 5자리로 입력해 주세요.');
+      if (!/^\d{5}$/.test(sid)) return toast('학번은 10301처럼 숫자 5자리로 입력해 주세요.');
       if (!name) return toast('이름을 입력해 주세요.');
       if (S.state?.closed) return toast('입장이 마감됐어요. 선생님께 말씀해 주세요.');
       e.submitter && (e.submitter.disabled = true);
@@ -931,6 +949,12 @@ function studentLayout(me, st, n) {
       const waitRoom = perRoom() && !(room && S.config?.roomTopics?.[room]?.motion); // 방마다 다른 주제: 방과 방 주제가 정해져야 입장을 고름
       const picking = choose() && !room; // 학생이 주제 고르기: 방이 정해지기 전까지 주제를 고름
       const mine = picking ? myChoice(p) : null;
+      if (S.state?.topicHidden && !locked) { // 선생님이 주제를 아직 공개하지 않음
+        $('#choose').hidden = true; $('#pick').parentElement.hidden = true;
+        $('#topic').innerHTML = '<p class="motion">곧 토론 주제가 공개돼요. 잠시 기다려 주세요.</p>';
+        $('#st').textContent = room ? `${room}번 방에 배정됐어요. 주제가 공개되면 입장을 골라 주세요.` : '선생님이 주제를 공개하면 여기에 나와요.';
+        return;
+      }
       $('#choose').hidden = !picking;
       if (picking) drawChoose(p, locked);
       $('#topic').innerHTML = waitRoom ? '<p class="motion">이번 토론은 방마다 주제가 달라요. 방이 정해지면 우리 방 주제가 여기에 나와요.</p>'
@@ -975,6 +999,7 @@ function studentLayout(me, st, n) {
     if ($('#topic').dataset.m !== t) { $('#topic').dataset.m = t; $('#topic').innerHTML = motionHTML(false, n); }
     const note = S.state?.notice?.text || '';
     $('#notice').hidden = !note; $('#notice').textContent = note;
+    if ($('#msg')) sendBoxState($('#send button'), $('#msg'));
     const ms = messages(n);
     keepScroll(root, () => $('#msgs').innerHTML = ms.length ? ms.map(m => msgHTML(m, n)).join('') : '<p class="empty">첫 의견을 남겨 보세요.</p>');
   };
@@ -986,6 +1011,7 @@ function studentLayout(me, st, n) {
     e.preventDefault();
     const text = box.value.trim();
     if (!text) return;
+    if (S.muted?.[store.uid]) return toast('선생님이 채팅을 잠시 막았어요.');
     if (timeUp()) return toast('제한시간이 끝났어요.');
     const bad = findBanned(text);
     if (bad) return toast(`쓸 수 없는 표현("${bad}")이 들어 있어요. 표현을 바꿔 주세요.`);
@@ -1153,7 +1179,7 @@ function realOf(u) {
 }
 function memberList(n) {
   const P = S.players || {};
-  return `<ul class="mlist">${membersOf(n).map(u => `<li data-move="${esc(u)}">${badge(P[u])}${esc(P[u]?.alias || '')}${S.showReal ? `<span class="real">${esc(S.real?.[u] || '')}</span>` : ''}<button type="button" class="mv-btn" data-mv="${esc(u)}" title="다른 방으로 옮기기" aria-label="다른 방으로 옮기기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></li>`).join('')}</ul>`;
+  return `<ul class="mlist">${byStudentNo().map(([u]) => u).filter(u => S.assign?.[u] === n).map(u => `<li data-move="${esc(u)}">${badge(P[u])}${esc(P[u]?.alias || '')}${S.showReal ? `<span class="real">${esc(S.real?.[u] || '')}</span>` : ''}${S.muted?.[u] ? '<span class="muted-tag">채팅 막힘</span>' : ''}<button type="button" class="mv-btn" data-mv="${esc(u)}" title="다른 방으로 옮기기" aria-label="다른 방으로 옮기기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></li>`).join('')}</ul>`;
 }
 function roomCards(withChat) {
   const nums = roomNums(), P = S.players || {};
@@ -1179,6 +1205,7 @@ const VIEWS = {
       <section class="box"><div class="row"><h2>토론 주제</h2>
           <span class="seg" id="modeSeg"></span></div>
         <p class="status" id="modeSt"></p>
+        <div class="reveal-row" id="revealRow"></div>
         <div id="commonTopic" class="fields">
         <label for="preset">주제 목록에서 불러오기</label>
         <div class="row"><select id="preset" style="flex:1 1 220px;width:auto">${topicOptions('', '직접 입력')}</select>
@@ -1239,6 +1266,11 @@ const VIEWS = {
       $('#modeSt').textContent = !joinSt ? '토론을 시작한 뒤에는 주제 방식을 바꿀 수 없어요.'
         : ch ? '아래 "학생이 고를 주제"에서 주제를 2개 이상 골라 저장해요. 학생은 주제를 직접 고르거나 랜덤을 누르고, 방은 같은 주제끼리 묶여요.'
         : pr ? '방을 배정하면 주제 목록의 주제가 방마다 하나씩 들어가요. 오른쪽 "방별 주제"에서 방마다 바꿀 수 있어요. 새 주제는 아래 "AI로 주제 만들기"로 목록에 넣어요.' : '모든 학생이 아래 주제 하나로 토론해요.';
+      const hid = !!S.state?.topicHidden;
+      $('#revealRow').innerHTML = !joinSt ? '' : hid
+        ? `<span class="live idle">학생에게 주제 숨김</span><span class="status">학생 화면에는 "곧 주제가 공개돼요"만 보여요.</span><button class="btn primary" data-act="topicShow">주제 공개</button>`
+        : `<span class="status">학생 화면에 주제가 보이고 있어요.</span><button class="btn" data-act="topicHide">학생에게 주제 숨기기</button>`;
+      $('#revealRow').classList.toggle('on', hid);
       $('#commonTopic').hidden = false;
       $('#motionLabel').textContent = pr || ch ? '주제 문장 (새로 쓰거나, 위 목록에서 불러와 고쳐요)' : '주제 문장';
       $('#saveTopicBtn').textContent = pr || ch ? '주제 목록에 저장' : '주제 저장';
@@ -1286,7 +1318,7 @@ const VIEWS = {
   },
   debate: {
     build: () => `<section class="box">
-        <div class="row" id="startArea"></div>
+        <div class="row stage-row" id="startArea"></div>
         <div class="row"><b>제한시간</b>
           <label class="sr" for="mins">제한시간 분</label>
           <select id="mins">${[1, 2, 3, 4, 5, 7, 10, 15, 20].map(m => `<option value="${m}" ${m === 3 ? 'selected' : ''}>${m}분</option>`).join('')}<option value="custom">기타</option></select>
@@ -1309,7 +1341,7 @@ const VIEWS = {
     update: () => {
       const st = stage();
       $('#startArea').innerHTML = st === 'join'
-        ? `<button class="btn primary big" data-act="start" ${roomNums().length ? '' : 'disabled'}>토론 시작</button>
+        ? `<button class="btn primary" data-act="start" ${roomNums().length ? '' : 'disabled'}>토론 시작</button>
            <span class="status">${roomNums().length ? `누르면 제한시간을 고르고, 고르는 즉시 학생들의 방이 열려 채팅을 시작해요. 입장은 더 바꿀 수 없어요.${S.state?.closed ? '' : ' 시작 전에 위의 "입장 마감"을 누르면 외부인이 들어올 수 없어요.'}` : '먼저 "1 입장 선택·방 배정" 탭에서 방을 배정해 주세요.'}</span>`
         : st === 'debate' ? '<span class="live">토론 진행 중</span><span class="status">끝내려면 "3 종료" 탭에서 토론 종료를 눌러요.</span>'
         : '<span class="live idle">토론 종료됨</span><span class="status">다시 열려면 "3 종료" 탭을 이용해요.</span>';
@@ -1320,7 +1352,7 @@ const VIEWS = {
     }
   },
   end: {
-    build: () => `<section class="box"><div class="row" id="endArea"></div></section><section class="box" id="stats"></section>
+    build: () => `<section class="box"><div class="row stage-row" id="endArea"></div></section><section class="box" id="stats"></section>
       <details class="box fold" id="setFold"><summary><h2>세특 작성</h2><span class="status" id="setCount"></span>
           <span class="btn"><span class="when-closed">펼치기</span><span class="when-open">접기</span></span></summary>
         <p class="status">학생이 쓴 메시지와 입장 변화를 바탕으로 AI(Gemini)가 ${SET_MIN}~${SET_MAX}바이트(나이스 기준) 초안을 써요. 고치면 자동으로 저장돼요. AI에는 학생 메시지와 입장만 보내고, 학번·이름·가명은 보내지 않아요. 무료 키로 보낸 내용은 Google이 서비스 개선에 쓸 수 있으니 학교 개인정보 지침을 확인해 주세요.</p>
@@ -1333,7 +1365,7 @@ const VIEWS = {
     update: () => {
       const st = stage(), total = roomNums().reduce((a, n) => a + messages(n).length, 0);
       $('#endArea').innerHTML = st === 'debate'
-        ? `<button class="btn danger big" data-act="finish">토론 종료</button><span class="status">누르면 학생들은 메시지를 더 보낼 수 없고, 최종 입장을 다시 고르는 화면이 나와요.</span>`
+        ? `<button class="btn danger" data-act="finish">토론 종료</button><span class="status">누르면 학생들은 메시지를 더 보낼 수 없고, 최종 입장을 다시 고르는 화면이 나와요.</span>`
         : st === 'end' ? `<span class="live idle">토론 종료됨</span><span class="status">전체 메시지 ${total}개 · 학생들이 최종 입장을 고르고 있어요.</span><button class="btn" data-act="reopen">토론 다시 열기</button>`
         : '<span class="status">아직 토론을 시작하지 않았어요. "2 토론" 탭에서 시작해 주세요.</span>';
       $('#stats').innerHTML = statsHTML();
@@ -1616,7 +1648,7 @@ function openStartBox(again = false) {
       if (m === null) return toast(inp.value ? '제한시간은 1분에서 90분 사이로 넣어 주세요.' : '제한시간을 먼저 골라 주세요.');
       box.hidden = true;
       const w = startAgain ? '다시 열었어요' : '시작했어요';
-      if (await setState({ stage: 'debate', timer: m ? { endsAt: now() + m * 60000 } : null })) toast(m ? `토론을 ${w}. 제한시간 ${m}분이에요.` : `토론을 ${w}.`);
+      if (await setState({ stage: 'debate', topicHidden: null, timer: m ? { endsAt: now() + m * 60000 } : null })) toast(m ? `토론을 ${w}. 제한시간 ${m}분이에요.` : `토론을 ${w}.`);
     };
     goBtn.onclick = go;
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
@@ -1741,6 +1773,8 @@ button{justify-self:start;font:inherit;font-size:16px;font-weight:600;padding:10
   start: () => openStartBox(),
   finish: () => setState({ stage: 'end', timer: null }),
   reopen: () => openStartBox(true),
+  topicHide: () => setState({ topicHidden: true }).then(ok => ok && toast('학생 화면에서 주제를 숨겼어요. 준비되면 "주제 공개"를 눌러 주세요.')),
+  topicShow: () => setState({ topicHidden: null }).then(ok => ok && toast('학생들에게 주제를 공개했어요.')),
   phase: b => sendNotice(PHASES[+b.dataset.i].text, +b.dataset.i),
   clearNotice: () => setState({ notice: null }),
   timerStart: () => {
@@ -1831,8 +1865,41 @@ button{justify-self:start;font:inherit;font-size:16px;font-weight:600;padding:10
   }
 };
 // 숨은 기능: 선생님 화면 방 카드에서 학생을 더블클릭하면 원하는 방으로 옮김
-root.addEventListener('click', e => { const b = TEACHER && e.target.closest('[data-mv]'); if (b) { e.stopPropagation(); moveStudent(b.dataset.mv); } });
+root.addEventListener('click', e => { const b = TEACHER && e.target.closest('[data-mv]'); if (b) { e.stopPropagation(); studentMenu(b.dataset.mv); } });
 root.addEventListener('dblclick', e => { const li = TEACHER && e.target.closest('[data-move]'); if (li) moveStudent(li.dataset.move); });
+// 학생 설정(톱니): 방 옮기기, 채팅 막기·풀기
+function studentMenu(u) {
+  const p = S.players?.[u]; if (!p) return;
+  let box = document.getElementById('stuMenu');
+  if (!box) {
+    box = document.createElement('div'); box.id = 'stuMenu'; box.className = 'modal'; box.hidden = true;
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'stuMenuTitle');
+    box.innerHTML = `<div class="modal-card stu-card"><p class="modal-text" id="stuMenuTitle"></p><p class="status" id="stuMenuSub"></p>
+      <div class="stu-acts"><button type="button" class="btn" data-sm="move">다른 방으로 옮기기</button><button type="button" class="btn" data-sm="mute"></button></div>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-sm="close">닫기</button></div></div>`;
+    document.body.append(box);
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-sm]'), u = box.dataset.u;
+      if (!b) { if (e.target === box) box.hidden = true; return; }
+      box.hidden = true;
+      if (b.dataset.sm === 'move') moveStudent(u); else if (b.dataset.sm === 'mute') toggleMute(u);
+    });
+    box.addEventListener('keydown', e => { if (e.key === 'Escape') box.hidden = true; });
+  }
+  const m = !!S.muted?.[u];
+  box.dataset.u = u;
+  box.querySelector('#stuMenuTitle').textContent = p.alias + (S.showReal && S.real?.[u] ? ` (${S.real[u]})` : '');
+  box.querySelector('#stuMenuSub').textContent = `${S.assign?.[u] ? S.assign[u] + '번 방' : '배정 안 됨'} · ${m ? '채팅이 막혀 있어요' : '채팅할 수 있어요'}`;
+  const mb = box.querySelector('[data-sm="mute"]');
+  mb.textContent = m ? '채팅 막기 풀기' : '채팅 막기 (입력 금지)';
+  mb.className = m ? 'btn primary' : 'btn warn-line';
+  box.hidden = false; box.querySelector('[data-sm="move"]').focus();
+}
+async function toggleMute(u) {
+  const p = S.players?.[u]; if (!p) return;
+  const m = !S.muted?.[u];
+  if (await write(`muted/${u}`, m ? true : null)) toast(m ? `${p.alias} 학생의 채팅을 막았어요. 메시지를 보낼 수 없어요.` : `${p.alias} 학생의 채팅 막기를 풀었어요.`);
+}
 async function moveStudent(u) {
   const p = S.players?.[u]; if (!p) return;
   const cur = S.assign?.[u], nums = roomNums();
