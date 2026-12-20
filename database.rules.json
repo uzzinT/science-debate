@@ -2,6 +2,7 @@
   "rules": {
     "rooms": {
       "$room": {
+        ".write": "auth != null && data.child('owner').val() === auth.uid && !newData.exists()",
         "owner": {
           ".read": "auth != null",
           ".write": "auth != null && !data.exists() && newData.val() === auth.uid && root.child('teacherKey').exists() && newData.parent().child('key').val() === root.child('teacherKey').val()"

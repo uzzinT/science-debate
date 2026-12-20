@@ -13,6 +13,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://uzzint.github.io/science-debate/">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* 교사 화면은 프로젝터용 넓은 격자, 학생 화면은 폰 한 손 채팅
    디자인: 스타벅스 스타일 (getdesign.md Starbucks DESIGN.md 참고) - 따뜻한 크림 배경, 4단계 초록, 알약 버튼, 12px 카드와 아주 옅은 그림자 */
@@ -22,30 +24,32 @@
   --warn:#7A5A12; --warn-soft:#FAF6EE;
   --pro:#1F5FA6; --pro-soft:#E3EDF8; --con:#C82014; --con-soft:#FBE9E7; --none:#6B6B6B; --none-soft:#EDEBE9;
   --shadow:0 0 .5px rgba(0,0,0,.14),0 1px 1px rgba(0,0,0,.24);
-  --display:"SoDoSans","Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
-  --body:"SoDoSans","Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+  --gold:#CBA258; --gold-soft:#F6EEDC; --off-bg:#E4E2DE; --off-ink:rgba(0,0,0,.4);
+  --display:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --body:var(--display);
   color-scheme:light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
 html{scrollbar-gutter:stable} /* 스크롤바가 생기고 없어질 때 화면이 좌우로 밀리지 않게 */
-body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;letter-spacing:-.015em;word-break:keep-all;-webkit-font-smoothing:antialiased;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
-h1,h2,h3{margin:0;text-wrap:balance;font-family:var(--display);font-weight:600;letter-spacing:-.01em}
+h1,h2,h3{margin:0;text-wrap:balance;font-family:var(--display);font-weight:700;letter-spacing:-.025em}
 h1{color:var(--brand)}
 h2{font-size:1.4rem;line-height:1.4;color:var(--brand)}
-.display{font-family:var(--display);font-weight:600;letter-spacing:-.01em}
+.display{font-family:var(--display);font-weight:700;letter-spacing:-.025em}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .btn{border:1px solid var(--civic);background:transparent;color:var(--civic);border-radius:50px;padding:.5em 1.15em;cursor:pointer;font-weight:600;font-size:.9em;letter-spacing:-.01em;white-space:nowrap;transition:transform .2s ease,background .2s ease}
 .btn:hover:not(:disabled){background:rgba(0,117,74,.06)}
 .btn:active:not(:disabled){transform:scale(.95)}
-.btn:disabled{opacity:.4;cursor:default}
+.btn:disabled{background:var(--off-bg);border-color:transparent;color:var(--off-ink);cursor:default}
 .btn.primary{background:var(--civic);border-color:var(--civic);color:#fff}
 .btn.primary:hover:not(:disabled){background:var(--brand);border-color:var(--brand)}
 .btn.big{font-size:1.05rem;padding:.75em 1.75em}
+.btn.primary:disabled,.btn.on:disabled{background:var(--off-bg);border-color:transparent;color:var(--off-ink)}
 .btn.danger{background:var(--con);border-color:var(--con);color:#fff}
 .btn.on{background:var(--house);border-color:var(--house);color:#fff}
 .btn.on:hover:not(:disabled){background:var(--uplift);border-color:var(--uplift)}
@@ -66,7 +70,10 @@ label{font-weight:600;font-size:.94em}
 .box{background:var(--card);border:0;border-radius:12px;box-shadow:var(--shadow);padding:24px;display:grid;gap:10px;align-content:start;min-width:0}
 /* 항목 사이는 넓게, 라벨과 입력창 사이는 좁게 */
 .box > h2,.box > .row:has(> h2){margin-bottom:4px}
-.box > label:not(:first-of-type),form > label:not(:first-of-type){margin-top:10px}
+.box > label:not(:first-of-type),form > label:not(:first-of-type),.fields > label:not(:first-of-type){margin-top:14px}
+.fields{display:grid;gap:8px;min-width:0}
+textarea{line-height:1.7}
+.box > .status + label,.box > .status + .fields{margin-top:6px}
 .box > .row:not(:first-child){margin-top:4px}
 /* 접히는 칸 (금칙어): 프로젝터에 목록이 바로 보이지 않게 */
 .fold summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
@@ -80,7 +87,7 @@ label{font-weight:600;font-size:.94em}
 .row select{width:auto}
 .timer{font-family:var(--display);font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;font-size:1.3rem;padding:.1em .7em;border-radius:11px;background:var(--civic-soft);color:var(--civic)}
 .timer.big{font-size:2.4rem}
-.timer.soon{background:var(--warn-soft);color:var(--warn)}
+.timer.soon{background:var(--gold-soft);color:var(--warn)}
 .timer.over{background:var(--con-soft);color:var(--con)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--house);box-shadow:0 0 6px rgba(0,0,0,.24),0 8px 12px rgba(0,0,0,.14);color:#fff;padding:.65em 1.3em;border-radius:9999px;font-size:.92em;z-index:30;max-width:calc(100% - 32px)}
 
@@ -97,6 +104,9 @@ label{font-weight:600;font-size:.94em}
 .hero h1{color:#fff}
 .hero .eyebrow{color:rgba(255,255,255,.7)}
 .hero .lead{color:rgba(255,255,255,.85);font-size:1.2rem;line-height:1.4;margin:0}
+.inline-go{display:flex;gap:8px;align-items:stretch}
+.inline-go input{flex:1;min-width:0}
+.inline-go .btn{flex:none;font-size:1rem;padding:.55em 1.4em}
 .landing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 
 /* 학생 */
@@ -163,11 +173,23 @@ label{font-weight:600;font-size:.94em}
 .tabs button:hover{color:var(--ink)}
 .tabs button[aria-selected="true"]{color:#fff;background:var(--civic);font-weight:600}
 .tabs button[aria-selected="true"] .live.idle{background:#fff;color:var(--civic)}
-.live{font-size:.72em;font-weight:600;background:var(--con);color:#fff;border-radius:999px;padding:.05em .55em}
+.tabs button[aria-selected="true"]{background:var(--house)}
+.live{font-size:.72em;font-weight:700;background:var(--gold);color:var(--house);border-radius:999px;padding:.05em .55em}
 .live.idle{background:var(--civic)}
 .qrbox{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
 .qrbox img{width:220px;height:220px;image-rendering:pixelated}
 .qrbox .url{font-size:1.1rem;word-break:break-all;margin:0}
+.qrbox .qr-close{display:none}
+/* 입장 QR 전체 화면: 교실 화면에 크게 */
+.qrbox.qr-full{position:fixed;inset:0;z-index:40;border-radius:0;justify-content:center;align-content:center;gap:5vw;padding:4vh 4vw;background:#fff}
+.qrbox.qr-full{flex-wrap:nowrap;align-items:center;overflow:hidden}
+.qrbox.qr-full img{width:min(78vh,44vw);height:min(78vh,44vw);flex:none;padding:min(2vh,1.2vw);background:#fff}
+@media (max-aspect-ratio:1/1){.qrbox.qr-full{flex-direction:column;text-align:center}.qrbox.qr-full img{width:min(55vh,86vw);height:min(55vh,86vw)}}
+.qrbox.qr-full .code{font-size:min(9vw,20vh);letter-spacing:.02em}
+.qrbox.qr-full .eyebrow{font-size:min(3vw,4vh)}
+.qrbox.qr-full .url{font-size:min(1.6vw,2.6vh);max-width:40vw}
+.qrbox.qr-full .qr-btns{display:none}
+.qrbox.qr-full .qr-close{display:inline-block;margin-top:3vh}
 .qrbox .code{font-family:var(--display);font-weight:600;letter-spacing:-.01em;font-size:3.5rem;color:var(--brand);line-height:1;margin:0}
 .counts{display:flex;flex-wrap:wrap;gap:8px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -192,6 +214,8 @@ label{font-weight:600;font-size:.94em}
 .seg{display:inline-flex;gap:3px;padding:3px;background:var(--ceramic);border-radius:9999px}
 .seg button{border:0;margin:0;background:none}
 .seg button.on{background:var(--civic);color:#fff;font-weight:600}
+.seg button:disabled{background:none;color:var(--off-ink)}
+.seg button.on:disabled{background:var(--house);color:#fff}
 .seg button.on:hover:not(:disabled){background:var(--civic)}
 .seg button:not(.on){color:var(--muted)}
 .room-topic{margin:0;font-size:.88em;color:var(--civic);font-weight:600;overflow-wrap:anywhere}
@@ -273,6 +297,7 @@ const $ = s => document.querySelector(s);
 const root = $('#app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.has('demo') || !FIREBASE_CONFIG.apiKey;
+const MINE_KEY = 'keyboard-debate-my-rooms' + (DEMO ? '-demo' : ''); // 이 기기에서 연 토론방 목록
 const ROOM = (params.get('room') || '').replace(/\D/g, '').slice(0, 6);
 const TEACHER = params.has('teacher');
 const S = { loaded: {}, key: '', refresh: null, showReal: false, qrOpen: false, aiOpen: false, size: 4, lastSent: 0, realErr: false, view: null, built: '', aiTopics: [], busy: {} };
@@ -424,20 +449,24 @@ async function askAI(system, prompt, schema) {
 }
 
 const TOPIC_SYS = `너는 고등학교 통합과학2 "과학 관련 사회적 쟁점과 과학 윤리" 단원 수업을 돕는 교사 보조다. 학생들이 가명으로 채팅 토론(키보드 배틀)할 SSI(과학 관련 사회적 쟁점, Socioscientific Issues) 주제를 만든다.
+수준: 고등학생이지만 과학을 어려워하는 학생도 모두 참여해야 하므로, 중학생이 읽고 바로 이해할 수 있는 쉬운 말로 쓴다.
+- 전문 용어는 꼭 필요한 것 1~2개만 쓰고, 쓸 때는 바로 뒤에 쉬운 말로 풀어 준다.
+- 급식, 휴대폰, 동물, 날씨, 병원, 게임, 교통처럼 학생 생활에서 볼 수 있는 예를 든다.
+- 한 문장은 짧게(40자 안팎) 쓰고, 어려운 한자어 대신 쉬운 우리말을 쓴다.
 SSI 주제의 조건:
 - 과학기술이 원인이거나 해결책으로 얽혀 있고, 지금 실제 사회에서 논쟁 중인 쟁점이어야 한다. 정답이 과학으로만 정해지지 않고, 과학적 근거와 함께 윤리·사회·경제·환경·건강·법과 제도 같은 가치가 서로 부딪쳐야 한다.
 - 과학적 사실이 아직 불확실하거나, 같은 사실을 두고도 무엇을 더 중요하게 보느냐에 따라 판단이 갈리는 쟁점이 좋다.
 - 이해관계자(시민, 환자, 농민, 기업, 연구자, 지역 주민, 미래 세대, 동물이나 생태계 등)가 둘 이상 드러나야 한다.
-- 고등학생의 삶이나 사회와 맞닿아 있어 스스로 판단하고 근거를 댈 수 있어야 한다.
+- 학생의 생활과 가까워서, 배경 설명만 읽고도 자기 경험이나 상식으로 근거를 댈 수 있어야 한다.
 - 특정 개인·집단을 비하하거나 정당 정치 쪽으로 치우친 주제, 학생이 상처받을 수 있는 주제는 피한다.
 주제 문장(motion) 규칙:
-- 학생이 이 주장에 동의하는지 아닌지를 고르므로, 정책이나 행동을 제안하는 "~해야 한다." 꼴의 한 문장, 40자 안팎으로 쓴다.
+- 학생이 이 주장에 동의하는지 아닌지를 고르므로, 정책이나 행동을 제안하는 "~해야 한다." 꼴의 한 문장, 30자 안팎으로 쉽게 쓴다.
 - 어느 쪽도 과학적 근거와 가치 판단을 함께 들어 충분히 주장할 수 있을 만큼 팽팽해야 한다.
 배경 설명(background) 규칙:
-- 학생에게 말하듯 해요체로, 문단 3개를 줄바꿈(\n)으로 나눈다. 전체 400자 안팎.
-- 첫 문단: 관련 과학기술이나 현상을 원리와 함께 쉽게 설명하고, 과학적으로 아직 확실하지 않은 점이 있으면 밝힌다.
-- 둘째 문단: 이 쟁점을 둘러싼 이해관계자와 가치 갈등을 쓴다. 동의하는 쪽과 동의하지 않는 쪽이 각각 어떤 가치(안전, 생명 존중, 공정, 경제적 이익, 환경, 개인의 자유, 책임 등)를 앞세우는지 고르게 쓴다.
-- 셋째 문단: 토론에서 함께 따져 볼 질문 1~2개를 쓴다. 예: "누가 이익을 얻고 누가 위험을 지나요?"
+- 학생에게 말하듯 해요체로, 문단 3개를 줄바꿈(\n)으로 나눈다. 전체 300자 안팎.
+- 첫 문단: 이 기술이나 현상이 무엇인지 생활 속 예를 들어 쉽게 설명한다. 과학적으로 아직 모르는 점이 있으면 쉽게 밝힌다.
+- 둘째 문단: 누가 좋아하고 누가 걱정하는지(이해관계자)와, 각자 무엇을 중요하게 생각하는지(안전, 생명, 공평함, 돈, 환경, 자유 등)를 고르게 쓴다.
+- 셋째 문단: 토론에서 생각해 볼 쉬운 질문 1~2개를 쓴다. 예: "누가 이득을 보고 누가 손해를 보나요?"
 - 확실하지 않은 숫자, 통계, 기관 이름, 사건, 법 조항은 지어내지 않는다.
 요청받은 키워드로 서로 다른 가치 갈등이나 이해관계자를 다루는 주제 3개를 만든다.
 문체 예시
@@ -506,7 +535,7 @@ function openTimerWin() {
   timerWin = w;
   w.document.open();
   w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>타이머 · 과학 윤리 키보드 토론</title>
-<style>html,body{margin:0;height:100%}body{background:#1E3932;color:#fff;font-family:"SoDoSans","Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;overflow:hidden}
+<style>html,body{margin:0;height:100%}body{background:#1E3932;color:#fff;font-family:"Pretendard Variable",Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;overflow:hidden}
 p{margin:0;font-size:min(4vw,6vh);font-weight:600;text-align:center;max-width:92vw}
 .timer{font-weight:700;font-variant-numeric:tabular-nums;line-height:1;font-size:min(30vw,55vh);padding:.04em .25em;border-radius:.12em;background:#D4E9E2;color:#00754A}
 .timer.soon{background:#FBF0DB;color:#B85C00}.timer.over{background:#F6DDDA;color:#C82014;font-size:min(16vw,30vh)}
@@ -663,6 +692,11 @@ function show(html) { root.innerHTML = html; }
 function errorView(title, msg) {
   return `<section class="landing"><h1 class="display">${esc(title)}</h1><p class="lead">${esc(msg)}</p><p><a class="btn" href="?${params.has('demo') ? 'demo' : ''}">첫 화면으로</a></p></section>`;
 }
+function myRooms() { try { return JSON.parse(localStorage.getItem(MINE_KEY)) || []; } catch { return []; } }
+function rememberRoom(code) {
+  const list = [{ code, at: Date.now() }, ...myRooms().filter(r => r.code !== code)].slice(0, 8);
+  try { localStorage.setItem(MINE_KEY, JSON.stringify(list)); } catch {}
+}
 function go(q) { location.search = '?' + q + (params.has('demo') ? '&demo' : ''); }
 function joinURL() { return location.href.split('?')[0] + '?room=' + ROOM + (params.has('demo') ? '&demo' : ''); }
 
@@ -677,12 +711,13 @@ function renderLanding() {
     <div class="landing-grid">
       <form id="join" class="box"><h2>학생 입장</h2>
         <label for="code">입장 코드 6자리</label>
-        <input id="code" inputmode="numeric" maxlength="6" autocomplete="off" required pattern="[0-9]{6}">
-        <button class="btn primary">입장</button></form>
+        <div class="inline-go"><input id="code" inputmode="numeric" maxlength="6" autocomplete="off" required pattern="[0-9]{6}">
+        <button class="btn primary">입장</button></div></form>
       <form id="createForm" class="box"><h2>선생님</h2><p class="status">토론방을 새로 열면 입장 코드와 QR이 만들어져요.</p>
-        ${DEMO ? '<p class="status">체험 모드에서는 비밀번호 없이 열 수 있어요.</p>'
-          : '<label for="tpw">선생님 비밀번호</label><input id="tpw" type="password" inputmode="numeric" autocomplete="off" required>'}
-        <button id="create" class="btn">새 토론 열기</button></form>
+        ${DEMO ? '<p class="status">체험 모드에서는 비밀번호 없이 열 수 있어요.</p><div class="inline-go"><button id="create" class="btn primary">새 토론 열기</button></div>'
+          : '<label for="tpw">선생님 비밀번호</label><div class="inline-go"><input id="tpw" type="password" inputmode="numeric" autocomplete="off" required><button id="create" class="btn primary">새 토론 열기</button></div>'}
+        ${myRooms().length ? `<h2 style="margin-top:18px">내가 연 토론</h2><p class="status">이 기기에서 연 토론방이에요. 눌러서 다시 관리해요.</p>
+          <div class="row">${myRooms().map(r => `<a class="btn" href="?teacher&room=${esc(r.code)}${params.has('demo') ? '&demo' : ''}">${esc(r.code)} · ${new Date(r.at).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })}</a>`).join('')}</div>` : ''}</form>
     </div></section>`);
   $('#join').onsubmit = e => { e.preventDefault(); go('room=' + $('#code').value); };
   $('#createForm').onsubmit = e => { e.preventDefault(); createRoom($('#tpw')?.value.trim() || ''); };
@@ -697,6 +732,8 @@ async function createRoom(pw) {
       await store.update(`rooms/${code}`, DEMO ? { owner: store.uid } : { owner: store.uid, key: pw });
       await store.set(`rooms/${code}/config`, { topic: { motion: PRESETS[0].motion, background: PRESETS[0].background }, banned: DEFAULT_BANNED });
       await store.set(`rooms/${code}/state`, { stage: 'join' });
+      rememberRoom(code);
+      try { localStorage.removeItem(LIB_KEY); } catch {} // 새 토론방은 AI로 만든 주제 없이 시작 (교과서 주제는 그대로)
       return go(`teacher&room=${code}`);
     } catch {}
   }
@@ -742,7 +779,8 @@ function checkNotice() {
 }
 const closeModal = () => { $('#modal').hidden = true; $('#msg')?.focus(); };
 $('#modal-ok').onclick = closeModal;
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#qrbox')?.classList.contains('qr-full')) ACTS.qrFull(); else if (!$('#modal').hidden) closeModal(); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) $('#qrbox')?.classList.remove('qr-full'); });
 
 /* ---------- 학생 ---------- */
 function renderStudent() {
@@ -815,7 +853,7 @@ function studentLayout(me, st, n) {
       if (picking && !mine) { $('#st').textContent = choices().length ? '토론하고 싶은 주제를 하나 고르거나 "랜덤"을 눌러 주세요.' : '선생님이 주제 목록을 준비하고 있어요. 잠시 기다려 주세요.'; return; }
       $('#pick').innerHTML = [['pro', '이 주장에 동의해요'], ['con', '이 주장에 동의하지 않아요']].map(([s, d]) => {
         const full = !locked && sideFull(s), n = othersWith(s) + (p.stance === s ? 1 : 0);
-        return `<button class="${s}" data-act="stance" data-s="${s}" aria-pressed="${p.stance === s}" ${locked || full ? 'disabled' : ''}><b>${STANCE[s]}</b><span>${full ? '인원이 많아 지금은 고를 수 없어요' : d}</span><span>지금 ${n}명</span></button>`;
+        return `<button class="${s}" data-act="stance" data-s="${s}" aria-pressed="${p.stance === s}" ${locked || full ? 'disabled' : ''}><b>${STANCE[s]}</b><span>${full ? '인원이 많아 지금은 고를 수 없어요' : d}</span></button>`;
       }).join('');
       $('#st').textContent = room ? `${room}번 방에 배정됐어요.${!locked && !p.stance ? ' 찬성과 반대 중 하나를 골라 주세요.' : ''} 토론이 시작되면 방이 열려요.`
         : locked ? '선생님이 방을 배정하는 중이에요. 잠시 기다려 주세요.'
@@ -875,17 +913,15 @@ function studentLayout(me, st, n) {
 
 // 학생이 주제 고르기: 주제 목록과 랜덤 버튼
 function drawChoose(p, locked) {
-  const P = Object.entries(S.players || {});
-  const cnt = m => P.filter(([u, x]) => x.topic === m).length;
   $('#choose').innerHTML = `<p style="margin:0 0 8px;font-weight:600">토론할 주제 고르기</p>
     <div class="topic-pick">${choices().map((t, i) => `<button data-act="pickTopic" data-i="${i}" aria-pressed="${p.topic === t.motion}" ${locked ? 'disabled' : ''}>
-      <b>${esc(t.motion)}</b><span>${cnt(t.motion)}명 골랐어요</span></button>`).join('')}
-      <button class="rand" data-act="pickRandom" ${locked || !choices().length ? 'disabled' : ''}><b>랜덤</b><span>사람이 적은 주제로 정해 줘요</span></button></div>`;
+      <b>${esc(t.motion)}</b></button>`).join('')}
+      <button class="rand" data-act="pickRandom" ${locked || !choices().length ? 'disabled' : ''}><b>랜덤</b><span>주제를 알아서 정해 줘요</span></button></div>`;
 }
-async function pickTopic(t) {
+async function pickTopic(t, stance = '') {
   const me = S.players?.[store.uid];
-  if (stage() !== 'join' || S.assign?.[store.uid] || !t || me?.topic === t.motion) return;
-  try { await store.update(`rooms/${ROOM}/players/${store.uid}`, { topic: t.motion, stance: '' }); }
+  if (stage() !== 'join' || S.assign?.[store.uid] || !t || (me?.topic === t.motion && !stance)) return;
+  try { await store.update(`rooms/${ROOM}/players/${store.uid}`, { topic: t.motion, stance }); }
   catch { toast('저장하지 못했어요. 연결을 확인하고 다시 해 주세요.'); }
 }
 
@@ -935,6 +971,7 @@ function renderTeacher() {
   if (!S.loaded.owner || !S.loaded.config) return;
   if (!S.owner) return show(errorView('토론방을 찾을 수 없어요', '입장 코드를 확인하거나 첫 화면에서 새 토론을 열어 주세요.'));
   if (S.owner !== store.uid) return show(errorView('이 기기에서는 관리할 수 없는 토론방이에요', '토론방을 만든 기기와 브라우저에서만 선생님 화면을 열 수 있어요. 로그아웃한 뒤에는 다시 관리할 수 없어요.'));
+  if (!myRooms().some(r => r.code === ROOM)) rememberRoom(ROOM);
   if (!$('#t-main')) teacherShell();
   S.view ||= STAGE_VIEW[stage()];
   const live = STAGE_VIEW[stage()];
@@ -969,7 +1006,8 @@ function teacherShell() {
         <span class="pill">입장 코드 <b>${esc(ROOM)}</b></span>
         <button class="btn" id="qrbtn" data-act="qr">입장 QR</button>
         <button class="btn" id="aibtn" data-act="ai">AI 설정</button></div>
-      <button class="btn" data-act="logout">로그아웃</button>
+      <div class="row"><button class="btn primary" data-act="newRoom">새 토론 열기</button>
+        <button class="btn" data-act="logout">로그아웃</button></div>
     </header>
     <section class="box" id="aibox" hidden><h2>AI 설정</h2>
       <p class="status">AI 주제 만들기와 세특 작성에 Google Gemini 무료 API 키를 써요. Google AI Studio(aistudio.google.com)에서 만든 키를 넣어 주세요. 키는 이 기기의 브라우저에만 저장되고 학생이나 다른 기기로 보내지지 않아요. 로그아웃하면 함께 지워져요.</p>
@@ -979,7 +1017,9 @@ function teacherShell() {
         <button class="btn primary" data-act="aiSave">저장</button><button class="btn" data-act="aiClear">지우기</button></div>
       <p class="status" id="aiSt"></p></section>
     <section class="box qrbox" id="qrbox" hidden>${qrImg()}
-      <div><p class="eyebrow">입장 코드</p><p class="code">${esc(ROOM)}</p><p class="url">${esc(joinURL())}</p></div></section>
+      <div><p class="eyebrow">입장 코드</p><p class="code">${esc(ROOM)}</p><p class="url">${esc(joinURL())}</p>
+        <div class="row qr-btns"><button class="btn primary" data-act="qrFull">전체 화면으로 크게</button></div>
+        <button class="btn qr-close" data-act="qrFull">원래 화면으로 (Esc)</button></div></section>
     <nav class="tabs" role="tablist" aria-label="화면 이동">
       <button role="tab" data-act="view" data-v="setup">1 입장 선택·방 배정 <span class="live idle" hidden>지금 단계</span></button>
       <button role="tab" data-act="view" data-v="debate">2 토론 <span class="live" hidden>진행 중</span></button>
@@ -1031,7 +1071,7 @@ const VIEWS = {
       <section class="box"><div class="row"><h2>토론 주제</h2>
           <span class="seg" id="modeSeg"></span></div>
         <p class="status" id="modeSt"></p>
-        <div id="commonTopic">
+        <div id="commonTopic" class="fields">
         <label for="preset">주제 목록에서 불러오기</label>
         <div class="row"><select id="preset" style="flex:1 1 220px;width:auto">${topicOptions('', '직접 입력')}</select>
           <button class="btn" data-act="libDel" id="libDel" hidden>목록에서 지우기</button></div>
@@ -1174,6 +1214,9 @@ const VIEWS = {
         <p class="status">학생이 쓴 메시지와 입장 변화를 바탕으로 AI(Gemini)가 ${SET_MIN}~${SET_MAX}바이트(나이스 기준) 초안을 써요. 고치면 자동으로 저장돼요. AI에는 학생 메시지와 입장만 보내고, 학번·이름·가명은 보내지 않아요. 무료 키로 보낸 내용은 Google이 서비스 개선에 쓸 수 있으니 학교 개인정보 지침을 확인해 주세요.</p>
         <div class="row"><button class="btn primary" data-act="setAll">빈 칸 모두 AI로 쓰기</button><span class="status" id="setSt"></span></div>
         <div class="set-list" id="setRows"></div></details>
+      <section class="box"><h2>토론방 삭제</h2>
+        <p class="status">수업이 끝나면 이 토론방을 서버에서 통째로 지워요. 학생 본명, 대화, 입장, 세특이 모두 지워지고 되돌릴 수 없어요. 먼저 위의 "엑셀로 내보내기"로 기록을 저장해 두세요.</p>
+        <div class="row"><button class="btn danger" data-act="deleteRoom">토론방 닫고 기록 삭제</button></div></section>
       <div id="rooms"></div>`,
     bind: () => {
       $('#setRows').addEventListener('input', e => { const ta = e.target.closest('textarea[data-u]'); if (ta) noteEdited(ta); });
@@ -1436,6 +1479,11 @@ const sendNotice = (text, phase) => setState({ notice: { text, phase, id: Date.n
 const ACTS = {
   view: b => { S.view = b.dataset.v; render(); },
   qr: () => { S.qrOpen = !S.qrOpen; render(); },
+  qrFull: () => {
+    const box = $('#qrbox'), on = !box.classList.contains('qr-full');
+    box.classList.toggle('qr-full', on);
+    if (on) box.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  },
   ai: () => { S.aiOpen = !S.aiOpen; render(); if (S.aiOpen) $('#aikey').focus(); },
   // 형식으로 거르지 않고, 저장할 때 Google에 실제로 물어봐서 쓸 수 있는 키인지 확인
   aiSave: async b => {
@@ -1489,9 +1537,22 @@ const ACTS = {
   export: () => exportXlsx(),
   real: () => { S.showReal = !S.showReal; render(); },
   // 로그아웃하면 이 브라우저의 익명 계정이 바뀌어서, 같은 주소로 다시 와도 이 방의 선생님 권한이 없음
+  deleteRoom: async () => {
+    if (!confirm('이 토론방의 기록(학생 본명, 대화, 입장, 세특)을 서버에서 모두 지워요. 지운 뒤에는 되돌릴 수 없고, 학생들도 더는 들어올 수 없어요.\n\n엑셀로 내보내기를 먼저 했나요? 지울까요?')) return;
+    if (prompt(`정말 지우려면 입장 코드 ${ROOM}를 입력해 주세요.`)?.trim() !== ROOM) return toast('입장 코드가 달라서 지우지 않았어요.');
+    try { await store.set(`rooms/${ROOM}`, null); }
+    catch { return toast('지우지 못했어요. 새 보안 규칙을 올렸는지 확인해 주세요.'); }
+    try { localStorage.setItem(MINE_KEY, JSON.stringify(myRooms().filter(r => r.code !== ROOM))); } catch {}
+    alert('토론방을 지웠어요. 서버에 이 방의 기록이 남아 있지 않아요.');
+    location.href = location.pathname + (params.has('demo') ? '?demo' : '');
+  },
+  newRoom: () => { // 로그인은 그대로 두고 첫 화면으로: 이 토론방은 아래 "내가 연 토론"에서 다시 열 수 있음
+    if (!confirm('첫 화면으로 가서 새 토론방을 열어요. 지금 토론방은 지워지지 않고, 첫 화면의 "내가 연 토론"에서 다시 열 수 있어요. 갈까요?')) return;
+    location.href = location.pathname + (params.has('demo') ? '?demo' : '');
+  },
   logout: async () => {
     if (!confirm('로그아웃하면 이 기기에서 이 토론방을 다시 관리할 수 없어요. 학생 본명, 통계, 세특, 메시지 삭제도 더 볼 수 없고, 이 기기에 저장한 AI API 키도 지워져요. 엑셀 내보내기를 먼저 해 두세요.\n\n로그아웃할까요?')) return;
-    try { localStorage.removeItem(AI_KEY); } catch {}
+    try { localStorage.removeItem(AI_KEY); localStorage.removeItem(MINE_KEY); } catch {}
     await store.signOut().catch(() => {});
     location.href = location.pathname + (params.has('demo') ? '?demo' : '');
   },
@@ -1551,7 +1612,12 @@ const ACTS = {
     const cs = choices(), cnt = t => P.filter(([, x]) => x.topic === t.motion).length;
     const min = Math.min(...cs.map(cnt));
     const t = pick(cs.filter(x => cnt(x) === min));
-    if (t) { pickTopic(t); toast(`"${cut(t.motion, 24)}" 주제로 정해졌어요.`); }
+    if (!t) return;
+    // 그 주제 안에서 인원이 적은 쪽 입장으로 (같으면 무작위) → 나중에 방이 찬반 고르게 나뉨
+    const side = s => P.filter(([, x]) => x.topic === t.motion && x.stance === s).length;
+    const st = side('pro') < side('con') ? 'pro' : side('con') < side('pro') ? 'con' : pick(['pro', 'con']);
+    pickTopic(t, st);
+    toast(`"${cut(t.motion, 24)}" 주제에 ${st === "pro" ? "찬성으로" : "반대로"} 정해졌어요.`);
   },
   stance: b => {
     if (stage() !== 'join') return;
