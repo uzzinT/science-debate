@@ -97,6 +97,9 @@ textarea{line-height:1.7}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;z-index:20;
   padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .modal-card{background:var(--card);border-radius:12px;padding:28px;max-width:440px;width:100%;display:grid;gap:16px;box-shadow:0 0 6px rgba(0,0,0,.24),0 8px 12px rgba(0,0,0,.14)}
+.start-card{max-width:520px}
+.min-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.min-grid .btn{font-size:1.05rem;padding:.7em 0}
 .modal-text{margin:0;font-size:1.4rem;font-weight:600;letter-spacing:-.02em;line-height:1.4;white-space:pre-wrap}
 
 /* 첫 화면 */
@@ -106,7 +109,10 @@ textarea{line-height:1.7}
 .hero h1{color:#fff}
 .hero .eyebrow{color:rgba(255,255,255,.7)}
 .hero .lead{color:rgba(255,255,255,.85);font-size:1.2rem;line-height:1.4;margin:0}
-.inline-go{display:flex;gap:8px;align-items:stretch}
+.inline-go{display:flex;gap:8px;align-items:stretch;min-height:48px}
+.inline-go.center{justify-content:center}
+.landing-grid > .box{display:flex;flex-direction:column;gap:10px}
+.landing-grid > .box > .inline-go{margin-top:auto}
 .inline-go input{flex:1;min-width:0}
 .inline-go .btn{flex:none;font-size:1rem;padding:.55em 1.4em}
 .dash{max-width:1100px}
@@ -219,7 +225,7 @@ textarea{line-height:1.7}
 .room h3{font-size:1.25rem;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .room h3 small{font-family:var(--body);font-size:.75rem;color:var(--muted)}
 /* 주제별 최종 입장 변화 */
-.tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.tstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),520px));gap:14px}
 .tstat{border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:12px;align-content:start}
 .tstat h3{font-size:1.08rem;line-height:1.45;color:var(--ink)}
 .tstat h3 small{display:block;font-weight:500;color:var(--muted);font-size:.8rem;margin-bottom:2px}
@@ -389,7 +395,7 @@ function motionHTML(open, n, given) {
 /* ---------- 주제 목록: 교과서 주제 + AI로 만들어 OK한 주제 (선생님 브라우저에 저장) ---------- */
 function library() { try { const a = JSON.parse(localStorage.getItem(LIB_KEY)); return Array.isArray(a) ? a.filter(t => t?.motion) : []; } catch { return []; } }
 function saveLibrary(a) { try { localStorage.setItem(LIB_KEY, JSON.stringify(a.slice(0, 80))); return true; } catch { toast('주제 목록을 저장하지 못했어요.'); return false; } }
-const allTopics = () => [...library().map((t, i) => ({ ...t, id: 'l' + i, ai: true })), ...PRESETS.map((t, i) => ({ ...t, id: 'p' + i }))];
+const allTopics = () => { const lib = library(); return [...lib.map((t, i) => ({ ...t, id: 'l' + i, ai: true })), ...PRESETS.map((t, i) => ({ ...t, id: 'p' + i })).filter(t => !lib.some(x => x.motion === t.motion))]; };
 const topicById = id => allTopics().find(t => t.id === id) || null;
 function topicOptions(selMotion, first) {
   const all = allTopics(), hit = all.find(t => t.motion === selMotion);
@@ -397,7 +403,7 @@ function topicOptions(selMotion, first) {
   const ai = all.filter(t => t.ai), pre = all.filter(t => !t.ai);
   return `<option value="" ${!hit && !selMotion ? 'selected' : ''}>${esc(first)}</option>`
     + (selMotion && !hit ? `<option value="cur" selected>지금 주제: ${esc(cut(selMotion, 36))}</option>` : '')
-    + (ai.length ? `<optgroup label="AI로 만든 주제">${ai.map(opt).join('')}</optgroup>` : '')
+    + (ai.length ? `<optgroup label="내가 만든 주제 (AI·직접)">${ai.map(opt).join('')}</optgroup>` : '')
     + `<optgroup label="교과서 주제">${pre.map(opt).join('')}</optgroup>`;
 }
 
@@ -747,7 +753,7 @@ function renderLanding() {
         <div class="inline-go"><input id="code" inputmode="numeric" maxlength="6" autocomplete="off" required pattern="[0-9]{6}">
         <button class="btn primary">입장</button></div></form>
       <section class="box"><h2>선생님</h2>
-        <div class="inline-go"><button class="btn primary" id="toDash">선생님 화면으로</button></div></section>
+        <div class="inline-go center"><button class="btn primary" id="toDash">선생님 화면으로</button></div></section>
     </div></section>`);
   $('#join').onsubmit = e => { e.preventDefault(); go('room=' + $('#code').value); };
   $('#toDash').onclick = goDash;
@@ -1131,7 +1137,7 @@ function realOf(u) {
 }
 function memberList(n) {
   const P = S.players || {};
-  return `<ul class="mlist">${membersOf(n).map(u => `<li>${badge(P[u])}${esc(P[u]?.alias || '')}${S.showReal ? `<span class="real">${esc(S.real?.[u] || '')}</span>` : ''}</li>`).join('')}</ul>`;
+  return `<ul class="mlist">${membersOf(n).map(u => `<li data-move="${esc(u)}">${badge(P[u])}${esc(P[u]?.alias || '')}${S.showReal ? `<span class="real">${esc(S.real?.[u] || '')}</span>` : ''}</li>`).join('')}</ul>`;
 }
 function roomCards(withChat) {
   const nums = roomNums(), P = S.players || {};
@@ -1165,7 +1171,8 @@ const VIEWS = {
         <input id="motion" maxlength="80" value="${esc(topic().motion)}" placeholder="예: 동물 실험을 금지해야 한다">
         <label for="bg">배경 설명 <span class="status">(학생 화면에 나와요. 비워 두면 기본 안내가 나와요)</span></label>
         <textarea id="bg" rows="5" maxlength="600">${esc(topic().background)}</textarea>
-        <div class="row"><button class="btn primary" data-act="saveTopic">주제 저장</button><span class="status" id="topicSt"></span></div>
+        <div class="row"><button class="btn primary" data-act="saveTopic" id="saveTopicBtn">주제 저장</button><span class="status" id="topicSt"></span></div>
+        <p class="status" id="topicHelp"></p>
         </div>
       </section>
       <section class="box"><h2>AI로 주제 만들기</h2>
@@ -1185,7 +1192,7 @@ const VIEWS = {
       <div class="col">
         <section class="box"><div class="row"><h2>참가자</h2><span id="realBtn2"></span></div><div id="roster"></div></section>
         <section class="box" id="chBox" hidden><h2>학생이 고를 주제</h2>
-          <p class="status">학생 화면에 보여 줄 주제를 체크하고 저장해요. AI로 만든 주제도 여기에 나와요. 저장하면 빠진 주제를 골랐던 학생은 다시 골라요.</p>
+          <p class="status">학생 화면에 보여 줄 주제를 체크하고 저장해요. AI로 만들거나 왼쪽에서 직접 쓴 주제도 여기에 나와요. 저장하면 빠진 주제를 골랐던 학생은 다시 골라요.</p>
           <div id="chList" style="display:grid;gap:4px"></div>
           <div class="row"><button class="btn primary" data-act="saveChoices">학생에게 보여 주기</button><span class="status" id="chSt"></span></div></section>
         <section class="box" id="rtBox" hidden><div class="row"><h2>방별 주제</h2>
@@ -1216,7 +1223,10 @@ const VIEWS = {
       $('#modeSt').textContent = !joinSt ? '토론을 시작한 뒤에는 주제 방식을 바꿀 수 없어요.'
         : ch ? '아래 "학생이 고를 주제"에서 주제를 2개 이상 골라 저장해요. 학생은 주제를 직접 고르거나 랜덤을 누르고, 방은 같은 주제끼리 묶여요.'
         : pr ? '방을 배정하면 주제 목록의 주제가 방마다 하나씩 들어가요. 오른쪽 "방별 주제"에서 방마다 바꿀 수 있어요. 새 주제는 아래 "AI로 주제 만들기"로 목록에 넣어요.' : '모든 학생이 아래 주제 하나로 토론해요.';
-      $('#commonTopic').hidden = pr || ch;
+      $('#commonTopic').hidden = false;
+      $('#motionLabel').textContent = pr || ch ? '주제 문장 (새로 쓰거나, 위 목록에서 불러와 고쳐요)' : '주제 문장';
+      $('#saveTopicBtn').textContent = pr || ch ? '주제 목록에 저장' : '주제 저장';
+      $('#topicHelp').textContent = pr || ch ? '저장하면 주제 목록에 들어가 ' + (pr ? '"방별 주제"' : '"학생이 고를 주제"') + '에서 고를 수 있어요. 이미 쓰고 있는 주제를 고치면 그 방과 학생 화면에도 바로 바뀌어요.' : '저장하면 주제 목록에도 들어가서 다른 방식에서도 쓸 수 있어요.';
       $('#rtBox').hidden = !pr;
       $('#chBox').hidden = !ch;
       if (ch) {
@@ -1284,7 +1294,7 @@ const VIEWS = {
       const st = stage();
       $('#startArea').innerHTML = st === 'join'
         ? `<button class="btn primary big" data-act="start" ${roomNums().length ? '' : 'disabled'}>토론 시작</button>
-           <span class="status">${roomNums().length ? `누르면 학생들의 방이 열리고 채팅을 시작할 수 있어요. 입장은 더 바꿀 수 없어요.${S.state?.closed ? '' : ' 시작 전에 위의 "입장 마감"을 누르면 외부인이 들어올 수 없어요.'}` : '먼저 "1 입장 선택·방 배정" 탭에서 방을 배정해 주세요.'}</span>`
+           <span class="status">${roomNums().length ? `누르면 제한시간을 고르고, 고르는 즉시 학생들의 방이 열려 채팅을 시작해요. 입장은 더 바꿀 수 없어요.${S.state?.closed ? '' : ' 시작 전에 위의 "입장 마감"을 누르면 외부인이 들어올 수 없어요.'}` : '먼저 "1 입장 선택·방 배정" 탭에서 방을 배정해 주세요.'}</span>`
         : st === 'debate' ? '<span class="live">토론 진행 중</span><span class="status">끝내려면 "3 종료" 탭에서 토론 종료를 눌러요.</span>'
         : '<span class="live idle">토론 종료됨</span><span class="status">다시 열려면 "3 종료" 탭을 이용해요.</span>';
       const ph = S.state?.notice?.phase;
@@ -1558,6 +1568,32 @@ async function exportXlsx() {
   toast('엑셀 파일을 내려받았어요. 학생 본명이 들어 있으니 안전한 곳에 보관해 주세요.');
 }
 
+// 토론 시작: 제한시간을 고르면 토론과 타이머가 함께 시작
+function openStartBox() {
+  let box = document.getElementById('startBox');
+  if (!box) {
+    box = document.createElement('div'); box.id = 'startBox'; box.className = 'modal'; box.hidden = true;
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'startTitle');
+    box.innerHTML = `<div class="modal-card start-card"><p class="modal-text" id="startTitle">제한시간을 고르면 바로 토론이 시작돼요</p>
+      <div class="min-grid">${[1, 2, 3, 5, 7, 10, 15, 20].map(m => `<button class="btn" data-min="${m}">${m}분</button>`).join('')}</div>
+      <form class="inline-go" id="startCustom"><label class="sr" for="startMins">직접 입력(분)</label>
+        <input id="startMins" type="number" inputmode="numeric" min="1" max="90" placeholder="직접 입력 (분)"><button class="btn primary">이 시간으로 시작</button></form>
+      <div class="row" style="justify-content:space-between"><button class="btn" data-min="0">타이머 없이 시작</button><button class="btn" data-min="cancel">취소</button></div></div>`;
+    document.body.append(box);
+    const go = async m => {
+      if (m === 'cancel') { box.hidden = true; return; }
+      m = Math.round(+m);
+      if (m && !(m >= 1 && m <= 90)) return toast('제한시간은 1분에서 90분 사이로 넣어 주세요.');
+      box.hidden = true;
+      if (await setState({ stage: 'debate', ...(m ? { timer: { endsAt: now() + m * 60000 } } : {}) })) toast(m ? `토론을 시작했어요. 제한시간 ${m}분이에요.` : '토론을 시작했어요.');
+    };
+    box.addEventListener('click', e => { const b = e.target.closest('[data-min]'); if (b) go(b.dataset.min); else if (e.target === box) box.hidden = true; });
+    box.querySelector('#startCustom').onsubmit = e => { e.preventDefault(); go(box.querySelector('#startMins').value || 'x'); };
+    box.addEventListener('keydown', e => { if (e.key === 'Escape') box.hidden = true; });
+  }
+  box.hidden = false;
+  box.querySelector('[data-min="3"]').focus();
+}
 const setState = patch => write('state', { stage: 'join', ...S.state, ...patch });
 const sendNotice = (text, phase) => setState({ notice: { text, phase, id: Date.now() } });
 
@@ -1667,7 +1703,7 @@ button{justify-self:start;font:inherit;font-size:16px;font-weight:600;padding:10
     goHome();
   },
   close: () => setState({ closed: !S.state?.closed }),
-  start: () => setState({ stage: 'debate' }),
+  start: () => openStartBox(),
   finish: () => setState({ stage: 'end', timer: null }),
   reopen: () => setState({ stage: 'debate' }),
   phase: b => sendNotice(PHASES[+b.dataset.i].text, +b.dataset.i),
@@ -1679,12 +1715,34 @@ button{justify-self:start;font:inherit;font-size:16px;font-weight:600;padding:10
   },
   timerAdd: () => endsAt() ? setState({ timer: { endsAt: Math.max(endsAt(), now()) + 60000 } }) : toast('먼저 타이머를 시작해 주세요.'),
   timerStop: () => setState({ timer: null }),
-  saveTopic: () => {
+  saveTopic: async () => {
     const motion = polishMotion($('#motion').value);
     if (!motion) return toast('주제 문장을 입력해 주세요.');
     const background = $('#bg').value.split('\n').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
     $('#motion').value = motion; $('#bg').value = background;
-    write('config/topic', { motion, background }).then(ok => ok && ($('#topicSt').textContent = '저장했어요. 학생 화면에 바로 반영돼요.'));
+    // 고치기 전 문장: 목록에서 불러온 주제, 아니면 지금 공통 주제
+    const from = topicById($('#preset').value)?.motion || (!roomMode() ? S.config?.topic?.motion : '') || motion;
+    const t = { motion, background };
+    // 1) 주제 목록 (이 브라우저)
+    const lib = library().filter(x => x.motion !== motion && x.motion !== from);
+    const prev = library().find(x => x.motion === from || x.motion === motion);
+    saveLibrary([{ ...(prev || {}), ...t }, ...lib]);
+    // 2) 이 토론방에서 그 주제를 쓰는 곳: 공통 주제, 방별 주제, 학생이 고를 주제, 학생이 고른 주제
+    const patch = {}, c = S.config || {}, same = m => m === from || m === motion;
+    if (!roomMode() || same(c.topic?.motion)) patch.topic = t;
+    for (const [n, x] of Object.entries(c.roomTopics || {})) if (same(x?.motion)) patch[`roomTopics/${n}`] = t;
+    (c.choices || []).forEach((x, k) => { if (same(x?.motion)) patch[`choices/${k}`] = t; });
+    let ok = true;
+    if (Object.keys(patch).length) ok = await Promise.resolve().then(() => store.update(`rooms/${ROOM}/config`, patch)).then(() => true).catch(() => false);
+    if (from !== motion) {
+      const pp = {}; for (const [u, p] of Object.entries(S.players || {})) if (p.topic === from) pp[`${u}/topic`] = motion;
+      if (Object.keys(pp).length) await Promise.resolve().then(() => store.update(`rooms/${ROOM}/players`, pp)).catch(() => {});
+    }
+    if (!ok) return toast('저장하지 못했어요. 연결을 확인하고 다시 해 주세요.');
+    $('#preset').innerHTML = topicOptions(motion, '직접 입력');
+    $('#rtList') && ($('#rtList').dataset.sig = ''); $('#chList') && ($('#chList').dataset.sig = '');
+    $('#topicSt').textContent = roomMode() ? '주제 목록에 저장했어요.' : '저장했어요. 학생 화면에 바로 반영돼요.';
+    render();
   },
   saveBanned: () => {
     const words = [...new Set($('#banned').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean))];
@@ -1737,6 +1795,25 @@ button{justify-self:start;font:inherit;font-size:16px;font-weight:600;padding:10
     write(`players/${store.uid}/stance`, b.dataset.s);
   }
 };
+// 숨은 기능: 선생님 화면 방 카드에서 학생을 더블클릭하면 원하는 방으로 옮김
+root.addEventListener('dblclick', e => { const li = TEACHER && e.target.closest('[data-move]'); if (li) moveStudent(li.dataset.move); });
+async function moveStudent(u) {
+  const p = S.players?.[u]; if (!p) return;
+  const cur = S.assign?.[u], nums = roomNums();
+  const v = prompt(`${p.alias}${S.real?.[u] ? ' (' + S.real[u] + ')' : ''} 학생을 몇 번 방으로 옮길까요?\n지금: ${cur ? cur + '번 방' : '배정 안 됨'} · 있는 방: ${nums.join(', ')}번\n새 번호를 넣으면 새 방이 생겨요. 0을 넣으면 배정을 빼요.`, '');
+  if (v === null || v.trim() === '') return;
+  const n = parseInt(v, 10);
+  if (!(n >= 0 && n <= 99)) return toast('방 번호를 숫자로 넣어 주세요.');
+  if (String(n) === String(cur)) return;
+  if (!await write(`assign/${u}`, n ? n : null)) return;
+  // 방마다 주제가 다르면 새 방 주제로 입장을 다시 고르게
+  const pp = {};
+  if (perRoom()) pp[`${u}/stance`] = '';
+  if (choose() && n) { const t = S.config?.roomTopics?.[n]?.motion; if (t && t !== p.topic) { pp[`${u}/topic`] = t; pp[`${u}/stance`] = ''; } }
+  if (Object.keys(pp).length) await Promise.resolve().then(() => store.update(`rooms/${ROOM}/players`, pp)).catch(() => {});
+  if (perRoom() && n) await fillRoomTopics({ ...(S.assign || {}), [u]: n });
+  toast(n ? `${p.alias} 학생을 ${n}번 방으로 옮겼어요.` : `${p.alias} 학생의 배정을 뺐어요.`);
+}
 root.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) ACTS[b.dataset.act]?.(b); });
 </script>
 </body>
