@@ -15,39 +15,42 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
 /* 교사 화면은 프로젝터용 넓은 격자, 학생 화면은 폰 한 손 채팅
-   디자인: 애플 스타일 (getdesign.md Apple DESIGN.md 참고) - 파치먼트 배경, 흰 카드, 파란색 하나만 강조, 알약 버튼, 그림자 없음 */
+   디자인: 스타벅스 스타일 (getdesign.md Starbucks DESIGN.md 참고) - 따뜻한 크림 배경, 4단계 초록, 알약 버튼, 12px 카드와 아주 옅은 그림자 */
 :root{
-  --paper:#F5F5F7; --card:#FFFFFF; --ink:#1D1D1F; --muted:#6E6E73; --line:#E0E0E0; --pearl:#FAFAFC;
-  --civic:#0066CC; --civic-soft:#E8F1FB; --focus:#0071E3; --warn:#8A5300; --warn-soft:#FFF6E0;
-  --pro:#0066CC; --pro-soft:#E8F1FB; --con:#C4293D; --con-soft:#FBEAEC; --none:#7A7A7A; --none-soft:#F0F0F0;
-  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
-  --body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
+  --paper:#F2F0EB; --ceramic:#EDEBE9; --card:#FFFFFF; --ink:rgba(0,0,0,.87); --muted:rgba(0,0,0,.58); --line:rgba(0,0,0,.12); --pearl:#FFFFFF; --line2:rgba(0,0,0,.22);
+  --brand:#006241; --civic:#00754A; --civic-soft:#D4E9E2; --focus:#006241; --house:#1E3932; --uplift:#2B5148;
+  --warn:#7A5A12; --warn-soft:#FAF6EE;
+  --pro:#1F5FA6; --pro-soft:#E3EDF8; --con:#C82014; --con-soft:#FBE9E7; --none:#6B6B6B; --none-soft:#EDEBE9;
+  --shadow:0 0 .5px rgba(0,0,0,.14),0 1px 1px rgba(0,0,0,.24);
+  --display:"SoDoSans","Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+  --body:"SoDoSans","Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
 html{scrollbar-gutter:stable} /* 스크롤바가 생기고 없어질 때 화면이 좌우로 밀리지 않게 */
-body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.47;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
-h1,h2,h3{margin:0;text-wrap:balance;font-family:var(--display);font-weight:600;letter-spacing:-.02em}
-h2{font-size:1.3rem;line-height:1.19}
-.display{font-family:var(--display);font-weight:600;letter-spacing:-.025em}
+h1,h2,h3{margin:0;text-wrap:balance;font-family:var(--display);font-weight:600;letter-spacing:-.01em}
+h1{color:var(--brand)}
+h2{font-size:1.4rem;line-height:1.4;color:var(--brand)}
+.display{font-family:var(--display);font-weight:600;letter-spacing:-.01em}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.btn{border:1px solid var(--line);background:var(--pearl);color:var(--ink);border-radius:9999px;padding:.5em 1.15em;cursor:pointer;font-weight:400;font-size:.88em;white-space:nowrap;transition:transform .1s,background .15s}
-.btn:hover:not(:disabled){background:#fff;border-color:#d2d2d7}
-.btn:active:not(:disabled){transform:scale(.97)}
+.btn{border:1px solid var(--civic);background:transparent;color:var(--civic);border-radius:50px;padding:.5em 1.15em;cursor:pointer;font-weight:600;font-size:.9em;letter-spacing:-.01em;white-space:nowrap;transition:transform .2s ease,background .2s ease}
+.btn:hover:not(:disabled){background:rgba(0,117,74,.06)}
+.btn:active:not(:disabled){transform:scale(.95)}
 .btn:disabled{opacity:.4;cursor:default}
 .btn.primary{background:var(--civic);border-color:var(--civic);color:#fff}
-.btn.primary:hover:not(:disabled){background:var(--focus);border-color:var(--focus)}
+.btn.primary:hover:not(:disabled){background:var(--brand);border-color:var(--brand)}
 .btn.big{font-size:1.05rem;padding:.75em 1.75em}
 .btn.danger{background:var(--con);border-color:var(--con);color:#fff}
-.btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.btn.on:hover:not(:disabled){background:#333;border-color:#333}
-input,select,textarea{border:1px solid #d2d2d7;border-radius:11px;padding:.6em .8em;background:var(--card);width:100%;transition:border-color .15s}
-input:focus,select:focus,textarea:focus{border-color:var(--focus);outline:none;box-shadow:0 0 0 3px rgba(0,113,227,.2)}
+.btn.on{background:var(--house);border-color:var(--house);color:#fff}
+.btn.on:hover:not(:disabled){background:var(--uplift);border-color:var(--uplift)}
+input,select,textarea{border:1px solid var(--line2);border-radius:8px;padding:.6em .8em;background:var(--card);width:100%;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--civic);outline:none;box-shadow:0 0 0 3px rgba(0,117,74,.18)}
 textarea{resize:vertical}
 label{font-weight:600;font-size:.94em}
 .eyebrow{margin:0;color:var(--muted);font-size:.85em;letter-spacing:.04em}
@@ -57,10 +60,10 @@ label{font-weight:600;font-size:.94em}
 .badge{display:inline-block;font-size:.76em;font-weight:600;padding:.1em .6em;border-radius:999px;margin-right:.35em;background:var(--none-soft);color:var(--none);white-space:nowrap}
 .badge.pro{background:var(--pro-soft);color:var(--pro)}
 .badge.con{background:var(--con-soft);color:var(--con)}
-.pill{display:inline-flex;gap:.3em;align-items:center;border:0;border-radius:999px;padding:.35em .9em;background:var(--card);font-size:.85em;white-space:nowrap}
+.pill{display:inline-flex;gap:.3em;align-items:center;border:0;box-shadow:var(--shadow);border-radius:999px;padding:.35em .9em;background:var(--card);font-size:.85em;white-space:nowrap}
 .banner{background:var(--warn-soft);border:0;color:#5B4300;border-radius:11px;padding:.6em 1em;margin:0 0 12px;font-size:.88em}
 .banner.bad{background:var(--con-soft);color:var(--con)}
-.box{background:var(--card);border:0;border-radius:18px;padding:24px;display:grid;gap:10px;align-content:start;min-width:0}
+.box{background:var(--card);border:0;border-radius:12px;box-shadow:var(--shadow);padding:24px;display:grid;gap:10px;align-content:start;min-width:0}
 /* 항목 사이는 넓게, 라벨과 입력창 사이는 좁게 */
 .box > h2,.box > .row:has(> h2){margin-bottom:4px}
 .box > label:not(:first-of-type),form > label:not(:first-of-type){margin-top:10px}
@@ -79,33 +82,34 @@ label{font-weight:600;font-size:.94em}
 .timer.big{font-size:2.4rem}
 .timer.soon{background:var(--warn-soft);color:var(--warn)}
 .timer.over{background:var(--con-soft);color:var(--con)}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:rgba(29,29,31,.92);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:#fff;padding:.65em 1.3em;border-radius:9999px;font-size:.92em;z-index:30;max-width:calc(100% - 32px)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--house);box-shadow:0 0 6px rgba(0,0,0,.24),0 8px 12px rgba(0,0,0,.14);color:#fff;padding:.65em 1.3em;border-radius:9999px;font-size:.92em;z-index:30;max-width:calc(100% - 32px)}
 
 /* 공지 팝업 */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;z-index:20;
   padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.modal-card{background:var(--card);border-radius:18px;padding:28px;max-width:440px;width:100%;display:grid;gap:16px;box-shadow:rgba(0,0,0,.22) 3px 5px 30px}
+.modal-card{background:var(--card);border-radius:12px;padding:28px;max-width:440px;width:100%;display:grid;gap:16px;box-shadow:0 0 6px rgba(0,0,0,.24),0 8px 12px rgba(0,0,0,.14)}
 .modal-text{margin:0;font-size:1.4rem;font-weight:600;letter-spacing:-.02em;line-height:1.4;white-space:pre-wrap}
 
 /* 첫 화면 */
 .landing{max-width:980px;margin:4vh auto 0;display:grid;gap:14px}
-.landing h1{font-size:clamp(2.4rem,7vw,3.5rem);line-height:1.07;letter-spacing:-.03em}
-.hero{background:#272729;color:#fff;border-radius:18px;padding:clamp(40px,8vw,80px) 24px;text-align:center;display:grid;gap:12px;justify-items:center}
-.hero .eyebrow{color:#a1a1a6}
-.hero .lead{color:#d2d2d7;font-size:1.2rem;line-height:1.4;margin:0}
+.landing h1{font-size:clamp(2.4rem,7vw,3.6rem);line-height:1.2;letter-spacing:-.01em}
+.hero{background:var(--house);color:#fff;border-radius:12px;padding:clamp(40px,8vw,80px) 24px;text-align:center;display:grid;gap:12px;justify-items:center}
+.hero h1{color:#fff}
+.hero .eyebrow{color:rgba(255,255,255,.7)}
+.hero .lead{color:rgba(255,255,255,.85);font-size:1.2rem;line-height:1.4;margin:0}
 .landing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 
 /* 학생 */
 .student{max-width:620px;margin:0 auto;display:grid;gap:14px}
-.alias{font-family:var(--display);font-weight:600;letter-spacing:-.025em;font-size:2rem;line-height:1.1;color:var(--ink);margin:0}
+.alias{font-family:var(--display);font-weight:600;letter-spacing:-.01em;font-size:2rem;line-height:1.2;color:var(--brand);margin:0}
 .stance-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stance-pick button{padding:.95em .5em;border-radius:18px;border:2px solid var(--line);background:var(--card);cursor:pointer;display:grid;gap:2px}
+.stance-pick button{padding:.95em .5em;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer;display:grid;gap:2px}
 .stance-pick b{font-size:1.15rem}
 .stance-pick span{font-size:.82em;color:var(--muted)}
 .stance-pick .pro[aria-pressed="true"]{border-color:var(--pro);background:var(--pro-soft);color:var(--pro)}
 .stance-pick .con[aria-pressed="true"]{border-color:var(--con);background:var(--con-soft);color:var(--con)}
 .stance-pick button:disabled{cursor:default}
-.motion{background:var(--paper);border-radius:18px;padding:16px 18px}
+.motion{background:var(--civic-soft);border-radius:12px;padding:16px 18px}
 .motion summary{cursor:pointer;font-weight:600;letter-spacing:-.01em}
 .motion p,.motion ul{margin:.5em 0 0}
 .motion ul{padding-left:1.2em}
@@ -114,8 +118,8 @@ label{font-weight:600;font-size:.94em}
 .room-head h1{font-size:1.6rem}
 .members{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.88em}
 .notice{margin:0;background:var(--ink);color:#fff;border-radius:11px;padding:.6em .9em;font-weight:500}
-.msgs{flex:1;overflow-y:auto;background:var(--card);border:0;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:0}
-.msg{max-width:85%;align-self:flex-start;border-radius:18px;padding:.55em .9em;background:var(--none-soft);border-left:4px solid var(--none)}
+.msgs{flex:1;overflow-y:auto;background:var(--card);border:0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.msg{max-width:85%;align-self:flex-start;border-radius:12px;padding:.55em .9em;background:var(--none-soft);border-left:4px solid var(--none)}
 .msg.pro{background:var(--pro-soft);border-left-color:var(--pro)}
 .msg.con{background:var(--con-soft);border-left-color:var(--con)}
 .msg.mine{align-self:flex-end}
@@ -130,14 +134,15 @@ label{font-weight:600;font-size:.94em}
 .reply-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .send{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
 .wait{text-align:center;padding:24px 8px;color:var(--muted);margin:0}
-.final{background:var(--card);border:2px solid var(--civic);border-radius:18px;padding:12px 14px;display:grid;gap:8px}
+.final{background:var(--card);border:2px solid var(--civic);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
 .box .final{border:0;padding:0}
+.box .room{box-shadow:none;border:1px solid var(--line)}
 .final-q{margin:0;font-weight:600;font-size:1.1rem}
 
 /* 최종 입장 통계 */
 .stat-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.stat-tiles div{background:var(--paper);border-radius:18px;padding:14px 16px;display:grid}
-.stat-tiles b{font-family:var(--display);font-weight:600;letter-spacing:-.03em;font-size:2rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat-tiles div{background:var(--paper);border-radius:12px;padding:14px 16px;display:grid}
+.stat-tiles b{font-family:var(--display);font-weight:600;letter-spacing:-.01em;color:var(--brand);font-size:2rem;font-variant-numeric:tabular-nums;line-height:1.2}
 .stat-tiles span{color:var(--muted);font-size:.9em}
 .sbar{display:grid;grid-template-columns:3.5em 1fr;gap:8px;align-items:center}
 .bar2{display:flex;height:30px;border-radius:9999px;overflow:hidden;background:var(--none-soft)}
@@ -152,29 +157,30 @@ label{font-weight:600;font-size:.94em}
 .t-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .t-brand{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .t-brand .display{font-size:1.5rem}
-/* 애플 서브 내비처럼 반투명 띠 위의 탭 */
-.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:5px;background:rgba(0,0,0,.05);border-radius:9999px;width:max-content;max-width:100%}
+/* 알약 모양 탭 */
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:5px;background:var(--ceramic);border-radius:9999px;width:max-content;max-width:100%}
 .tabs button{border:0;background:none;padding:.5em 1.1em;cursor:pointer;font-weight:500;font-size:.92em;color:var(--muted);border-radius:9999px;display:inline-flex;gap:.5em;align-items:center}
 .tabs button:hover{color:var(--ink)}
-.tabs button[aria-selected="true"]{color:var(--ink);background:var(--card);font-weight:600}
+.tabs button[aria-selected="true"]{color:#fff;background:var(--civic);font-weight:600}
+.tabs button[aria-selected="true"] .live.idle{background:#fff;color:var(--civic)}
 .live{font-size:.72em;font-weight:600;background:var(--con);color:#fff;border-radius:999px;padding:.05em .55em}
 .live.idle{background:var(--civic)}
 .qrbox{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
 .qrbox img{width:220px;height:220px;image-rendering:pixelated}
 .qrbox .url{font-size:1.1rem;word-break:break-all;margin:0}
-.qrbox .code{font-family:var(--display);font-weight:600;letter-spacing:-.02em;font-size:3.5rem;color:var(--ink);line-height:1;margin:0}
+.qrbox .code{font-family:var(--display);font-weight:600;letter-spacing:-.01em;font-size:3.5rem;color:var(--brand);line-height:1;margin:0}
 .counts{display:flex;flex-wrap:wrap;gap:8px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 @media (max-width:900px){.grid2{grid-template-columns:1fr}}
 .col{display:grid;gap:18px;align-content:start;min-width:0}
-.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
 /* 고정 칸 너비: 본명을 켜고 꺼도 칸이 움직이지 않게 */
 .roster{width:100%;min-width:480px;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
 .roster th,.roster td{text-align:left;padding:.5em .8em;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .roster th{font-size:.82em;color:var(--muted);font-weight:500}
 .masked{color:var(--muted);letter-spacing:.15em}
 .rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.room{background:var(--card);border:0;border-radius:18px;padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
+.room{background:var(--card);border:0;border-radius:12px;box-shadow:var(--shadow);padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
 .room h3{font-size:1.25rem;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .room h3 small{font-family:var(--body);font-size:.75rem;color:var(--muted)}
 .mlist{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:.92em}
@@ -183,18 +189,28 @@ label{font-weight:600;font-size:.94em}
 .room .msgs{height:340px;border:0;background:var(--paper);padding:10px;border-radius:14px}
 .room .msg{max-width:100%;font-size:.92em}
 .phase .btn{min-width:5.5em}
-.seg{display:inline-flex;gap:3px;padding:3px;background:rgba(0,0,0,.05);border-radius:9999px}
+.seg{display:inline-flex;gap:3px;padding:3px;background:var(--ceramic);border-radius:9999px}
 .seg button{border:0;margin:0;background:none}
-.seg button.on{background:var(--card);color:var(--ink);font-weight:600}
-.seg button.on:hover:not(:disabled){background:var(--card)}
+.seg button.on{background:var(--civic);color:#fff;font-weight:600}
+.seg button.on:hover:not(:disabled){background:var(--civic)}
+.seg button:not(.on){color:var(--muted)}
 .room-topic{margin:0;font-size:.88em;color:var(--civic);font-weight:600;overflow-wrap:anywhere}
 .rt-row{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:8px;align-items:center}
-.ai-card{border:0;border-radius:18px;padding:16px;display:grid;gap:8px;background:var(--paper)}
+.ai-card{border:0;border-radius:12px;padding:16px;display:grid;gap:8px;background:var(--paper)}
 .ai-card textarea{font-size:.92em}
 .bytes{font-size:.82em;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
 .bytes.ok{color:var(--civic)}
 .bytes.bad{color:var(--con);font-weight:600}
 .set-list{display:grid;gap:10px}
+.topic-pick{display:grid;gap:8px}
+.topic-pick button{display:grid;gap:2px;text-align:left;padding:.8em 1em;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer}
+.topic-pick button b{font-size:1rem;line-height:1.4}
+.topic-pick button span{font-size:.82em;color:var(--muted)}
+.topic-pick button[aria-pressed="true"]{border-color:var(--civic);background:var(--civic-soft)}
+.topic-pick button.rand{text-align:center;border-style:dashed;border-color:var(--civic);color:var(--civic)}
+.topic-pick button:disabled{cursor:default;opacity:.6}
+.ch-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:400;padding:.35em 0;border-bottom:1px solid var(--line)}
+.ch-row input{width:auto;margin:0}
 .set-row{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
 .set-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.92em}
 .set-head .who{font-weight:600;min-width:7.5em;font-variant-numeric:tabular-nums}
@@ -270,9 +286,18 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const stanceOf = p => (p && STANCE[p.stance]) ? p.stance : '';
 const stage = () => S.state?.stage || 'join';
 // 방마다 다른 주제면 입장 인원도 우리 방 안에서 맞춤 (방 인원이 적어서 차이는 1명까지)
-const perRoom = () => !!S.config?.perRoom;
-const gapLimit = () => perRoom() ? 1 : MAX_GAP;
-const pool = () => { const n = perRoom() ? S.assign?.[store.uid] : null; return Object.entries(S.players || {}).filter(([u]) => !n || S.assign?.[u] === n); };
+// 주제 방식: 모든 방 같은 주제 / 방마다 다른 주제(선생님이 정함) / 학생이 주제 고르기
+const choose = () => !!S.config?.choose;
+const perRoom = () => !choose() && !!S.config?.perRoom;
+const roomMode = () => perRoom() || choose(); // 방마다 주제가 따로 있음
+const choices = () => list(S.config?.choices).filter(t => t?.motion);
+const myChoice = p => choices().find(t => t.motion === p?.topic) || null;
+const gapLimit = () => roomMode() ? 1 : MAX_GAP;
+// 입장 인원 맞추기: 방이 있으면 우리 방 안에서, 학생이 주제를 고르는 중이면 같은 주제를 고른 학생끼리
+const pool = () => {
+  const n = roomMode() ? S.assign?.[store.uid] : null, mine = S.players?.[store.uid]?.topic;
+  return Object.entries(S.players || {}).filter(([u, p]) => n ? S.assign?.[u] === n : choose() ? p.topic === mine : true);
+};
 // 나를 뺀 인원 기준으로, s를 고르면 차이가 허용치를 넘는지 (이미 s인 학생은 막지 않음)
 const othersWith = s => pool().filter(([u, p]) => u !== store.uid && stanceOf(p) === s).length;
 const sideFull = s => S.players?.[store.uid]?.stance !== s && othersWith(s) + 1 - othersWith(s === 'pro' ? 'con' : 'pro') > gapLimit();
@@ -298,9 +323,9 @@ function polishMotion(s) {
 }
 const topic = () => ({ motion: S.config?.topic?.motion || PRESETS[0].motion, background: S.config?.topic?.background ?? PRESETS[0].background });
 // 방마다 다른 주제: 그 방 주제가 없으면 공통 주제
-const topicFor = n => (perRoom() && n && S.config?.roomTopics?.[n]?.motion) ? S.config.roomTopics[n] : topic();
-function motionHTML(open, n) {
-  const t = topicFor(n);
+const topicFor = n => (roomMode() && n && S.config?.roomTopics?.[n]?.motion) ? S.config.roomTopics[n] : topic();
+function motionHTML(open, n, given) {
+  const t = given || topicFor(n);
   const bg = String(t.background || '').split('\n').map(p => p.trim()).filter(Boolean);
   return `<details class="motion" ${open ? 'open' : ''}><summary>토론 주제: ${esc(t.motion)}</summary>
     ${bg.length ? bg.map(p => `<p>${esc(p)}</p>`).join('') : '<p>찬성과 반대 중 하나를 골라, 근거를 들어 토론해요.</p>'}
@@ -353,17 +378,27 @@ function aiError(status, data) {
     : status >= 500 ? 'AI 서버가 바빠요. 잠시 뒤 다시 해 주세요.'
     : `AI 요청이 실패했어요 (${status}${msg ? ': ' + msg : ''})`);
 }
+// 길게 생각하지 않게 해서 빨리 답하게: Gemini 3 이상은 thinkingLevel, 그 전 모델은 thinkingBudget 0
+const thinkCfg = model => {
+  const v = parseFloat((model.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
+  return v >= 3 ? { thinkingLevel: 'MINIMAL' } : v >= 2.5 ? { thinkingBudget: 0 } : null;
+};
 async function askAI(system, prompt, schema) {
   const key = aiKey();
   if (!key) { S.aiOpen = true; render(); throw new Error('위의 "AI 설정"에 Gemini API 키를 먼저 넣어 주세요.'); }
-  const body = { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: prompt }] }],
-    generationConfig: { responseMimeType: 'application/json', responseSchema: schema } };
-  let models, lastErr;
+  const bodyFor = (model, think) => ({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { responseMimeType: 'application/json', responseSchema: schema, ...(think && thinkCfg(model) ? { thinkingConfig: thinkCfg(model) } : {}) } });
+  let models, lastErr, waitMin = 0;
   try { models = await geminiModels(key); } catch (e) { throw e instanceof TypeError ? new Error('AI에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.') : e; }
-  for (const model of models.slice(0, 3)) {
+  // 1분 한도(429)에 걸리면 기다리지 않고 바로 다음 모델로. 모두 걸렸을 때만 잠깐 기다렸다 한 번 더
+  const order = models.slice(0, 3);
+  for (let round = 0; round < 2; round++) {
+  if (round === 1) { if (!waitMin || waitMin > 30) break; await sleep(waitMin * 1000 + 500); }
+  for (const model of round ? order.slice(0, 1) : order) {
+    let think = true;
     for (let tryNo = 0; tryNo < 2; tryNo++) {
       let res, data;
-      try { res = await gfetch(`models/${model}:generateContent`, key, body); data = await res.json().catch(() => null); }
+      try { res = await gfetch(`models/${model}:generateContent`, key, bodyFor(model, think)); data = await res.json().catch(() => null); }
       catch { throw new Error('AI에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'); }
       if (res.ok) {
         if (data?.promptFeedback?.blockReason) throw new Error('AI가 이 요청을 막았어요. 내용을 바꿔 다시 해 주세요.');
@@ -374,28 +409,37 @@ async function askAI(system, prompt, schema) {
         try { return JSON.parse(text); } catch { throw new Error('AI 답을 읽지 못했어요. 다시 해 주세요.'); }
       }
       lastErr = aiError(res.status, data);
-      if (res.status === 429) { // 1분 한도면 잠깐 기다렸다 한 번 더, 아니면 다음 모델
+      if (res.status === 400 && think && /think/i.test(data?.error?.message || '')) { think = false; continue; } // 생각 설정을 못 받는 모델이면 빼고 다시
+      if (res.status === 429) {
         const wait = +((JSON.stringify(data?.error?.details || '').match(/"retryDelay":"(\d+)/) || [])[1] || 0);
-        if (tryNo === 0 && wait && wait <= 40) { await sleep(wait * 1000 + 500); continue; }
+        if (wait) waitMin = waitMin ? Math.min(waitMin, wait) : wait;
         break;
       }
       if (res.status === 404 || res.status >= 500) break; // 다음 모델로
       throw lastErr;
     }
   }
+  }
   throw lastErr;
 }
 
-const TOPIC_SYS = `너는 고등학교 통합과학2 "과학 관련 사회적 쟁점과 과학 윤리" 단원 수업을 돕는 교사 보조다. 학생들이 가명으로 찬성과 반대로 나뉘어 채팅으로 토론(키보드 배틀)할 주제를 만든다.
+const TOPIC_SYS = `너는 고등학교 통합과학2 "과학 관련 사회적 쟁점과 과학 윤리" 단원 수업을 돕는 교사 보조다. 학생들이 가명으로 채팅 토론(키보드 배틀)할 SSI(과학 관련 사회적 쟁점, Socioscientific Issues) 주제를 만든다.
+SSI 주제의 조건:
+- 과학기술이 원인이거나 해결책으로 얽혀 있고, 지금 실제 사회에서 논쟁 중인 쟁점이어야 한다. 정답이 과학으로만 정해지지 않고, 과학적 근거와 함께 윤리·사회·경제·환경·건강·법과 제도 같은 가치가 서로 부딪쳐야 한다.
+- 과학적 사실이 아직 불확실하거나, 같은 사실을 두고도 무엇을 더 중요하게 보느냐에 따라 판단이 갈리는 쟁점이 좋다.
+- 이해관계자(시민, 환자, 농민, 기업, 연구자, 지역 주민, 미래 세대, 동물이나 생태계 등)가 둘 이상 드러나야 한다.
+- 고등학생의 삶이나 사회와 맞닿아 있어 스스로 판단하고 근거를 댈 수 있어야 한다.
+- 특정 개인·집단을 비하하거나 정당 정치 쪽으로 치우친 주제, 학생이 상처받을 수 있는 주제는 피한다.
 주제 문장(motion) 규칙:
-- "~해야 한다." 꼴의 한 문장, 40자 안팎. 찬성과 반대 어느 쪽도 충분히 근거를 댈 수 있을 만큼 팽팽해야 한다.
-- 고등학생이 과학 지식과 과학 윤리(안전, 생명 존중, 공정, 환경, 개인정보, 책임 등) 근거로 다툴 수 있는 쟁점이어야 한다.
-- 특정 개인·집단을 비하하거나 정치적으로 한쪽에 치우친 주제, 학생이 상처받을 수 있는 주제는 피한다.
+- 학생이 이 주장에 동의하는지 아닌지를 고르므로, 정책이나 행동을 제안하는 "~해야 한다." 꼴의 한 문장, 40자 안팎으로 쓴다.
+- 어느 쪽도 과학적 근거와 가치 판단을 함께 들어 충분히 주장할 수 있을 만큼 팽팽해야 한다.
 배경 설명(background) 규칙:
-- 학생에게 말하듯 해요체로, 문단 2~3개를 줄바꿈(\n)으로 나눈다. 전체 300자 안팎.
-- 첫 문단은 기술이나 상황을 쉽게 설명하고, 이어서 찬성 쪽이 내세울 만한 이점과 반대 쪽이 걱정하는 점을 고르게 쓴다.
-- 확실하지 않은 숫자, 통계, 기관 이름, 사건은 지어내지 않는다.
-요청받은 키워드로 서로 다른 관점의 주제 3개를 만든다.
+- 학생에게 말하듯 해요체로, 문단 3개를 줄바꿈(\n)으로 나눈다. 전체 400자 안팎.
+- 첫 문단: 관련 과학기술이나 현상을 원리와 함께 쉽게 설명하고, 과학적으로 아직 확실하지 않은 점이 있으면 밝힌다.
+- 둘째 문단: 이 쟁점을 둘러싼 이해관계자와 가치 갈등을 쓴다. 동의하는 쪽과 동의하지 않는 쪽이 각각 어떤 가치(안전, 생명 존중, 공정, 경제적 이익, 환경, 개인의 자유, 책임 등)를 앞세우는지 고르게 쓴다.
+- 셋째 문단: 토론에서 함께 따져 볼 질문 1~2개를 쓴다. 예: "누가 이익을 얻고 누가 위험을 지나요?"
+- 확실하지 않은 숫자, 통계, 기관 이름, 사건, 법 조항은 지어내지 않는다.
+요청받은 키워드로 서로 다른 가치 갈등이나 이해관계자를 다루는 주제 3개를 만든다.
 문체 예시
 주제: ${PRESETS[0].motion}
 배경: ${PRESETS[0].background}`;
@@ -403,12 +447,12 @@ const TOPIC_SCHEMA = { type: 'OBJECT', required: ['topics'], properties: { topic
   items: { type: 'OBJECT', required: ['motion', 'background'], properties: { motion: { type: 'STRING' }, background: { type: 'STRING' } } } } } };
 
 const SETEUK_SYS = `너는 한국 고등학교 교사가 학교생활기록부 "과목별 세부능력 및 특기사항(세특)"의 초안을 쓰도록 돕는다.
-과목: 통합과학2. 활동: 과학 관련 사회적 쟁점을 두고 가명으로 찬성과 반대로 나뉘어 글로 토론한 "과학 윤리 키보드 토론".
+과목: 통합과학2. 활동: 과학 관련 사회적 쟁점(SSI)을 두고 가명으로 주장에 동의하는 쪽과 동의하지 않는 쪽으로 나뉘어 글로 토론한 "과학 윤리 키보드 토론".
 쓰는 규칙:
 - 분량은 공백 포함 한글 100~125자, 나이스 기준 ${SET_MIN}~${SET_MAX}바이트(한글 1자 3바이트, 공백·숫자·문장부호 1바이트). 한 문단, 줄바꿈 없음.
 - 학생 이름, 가명, 학번을 쓰지 않고 주어를 생략한다.
 - "~함.", "~임.", "~보임.", "~드러냄."처럼 명사형으로 끝맺는 학생부 문체로 쓴다.
-- 학생이 실제로 쓴 발언에 근거해서 토론 주제, 내세운 근거(과학 지식이나 윤리적 관점), 상대 의견 반박이나 수용, 입장 변화를 구체적으로 쓴다. 발언에 없는 활동이나 능력은 지어내지 않는다.
+- 학생이 실제로 쓴 발언에 근거해서 토론 주제, 내세운 근거(과학 지식, 윤리·사회·경제·환경 같은 가치 판단, 이해관계자에 대한 고려), 상대 의견 반박이나 수용, 입장 변화를 구체적으로 쓴다. 발언에 없는 활동이나 능력은 지어내지 않는다.
 - 발언 수가 적거나 근거가 약하면 과장하지 말고 드러난 만큼만 담백하게 쓴다.
 - 영어 알파벳, 따옴표, 괄호, 특수문자, 비속어를 쓰지 않는다. 학생 발언을 그대로 길게 옮기지 않는다.
 여러 학생이 "### S1"처럼 번호로 나뉘어 주어진다. 학생마다 따로 하나씩 써서, 받은 번호(id)를 그대로 붙여 돌려준다. 다른 학생의 발언을 섞지 않는다.`;
@@ -439,7 +483,9 @@ const endsAt = () => S.state?.timer?.endsAt || 0;
 const timeUp = () => !!endsAt() && now() >= endsAt();
 function tick() {
   const end = endsAt(), left = Math.max(0, end - now());
-  document.querySelectorAll('[data-timer]').forEach(el => {
+  const els = [...document.querySelectorAll('[data-timer]')];
+  if (timerWin && !timerWin.closed) { els.push(...timerWin.document.querySelectorAll('[data-timer]')); const t = timerWin.document.getElementById('t'); if (t) t.textContent = phaseText(); }
+  els.forEach(el => {
     el.hidden = !end && el.dataset.timer !== 'always';
     el.textContent = !end ? '꺼짐' : left ? `${String(Math.floor(left / 60000)).padStart(2, '0')}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}` : '시간 종료';
     el.classList.toggle('over', !!end && !left);
@@ -449,11 +495,36 @@ function tick() {
   if (btn) { btn.disabled = timeUp(); box.placeholder = timeUp() ? '제한시간이 끝났어요.' : '근거를 들어 의견을 써 주세요 (200자까지)'; }
 }
 setInterval(tick, 500);
+// 선생님 화면: 타이머를 새 창에 크게 (그 창을 교실 화면으로 옮겨 띄움)
+let timerWin = null;
+// 새 창 위쪽 글: 띄운 공지가 있으면 공지, 없으면 주제(모든 방 같은 주제일 때)
+const phaseText = () => S.state?.notice?.text || (roomMode() ? '과학 윤리 키보드 토론' : topic().motion);
+function openTimerWin() {
+  if (timerWin && !timerWin.closed) { timerWin.focus(); return; }
+  const w = open('', 'kbd-timer', 'popup,width=960,height=600');
+  if (!w) return toast('새 창이 막혔어요. 주소창 오른쪽의 팝업 차단을 풀어 주세요.');
+  timerWin = w;
+  w.document.open();
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>타이머 · 과학 윤리 키보드 토론</title>
+<style>html,body{margin:0;height:100%}body{background:#1E3932;color:#fff;font-family:"SoDoSans","Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;overflow:hidden}
+p{margin:0;font-size:min(4vw,6vh);font-weight:600;text-align:center;max-width:92vw}
+.timer{font-weight:700;font-variant-numeric:tabular-nums;line-height:1;font-size:min(30vw,55vh);padding:.04em .25em;border-radius:.12em;background:#D4E9E2;color:#00754A}
+.timer.soon{background:#FBF0DB;color:#B85C00}.timer.over{background:#F6DDDA;color:#C82014;font-size:min(16vw,30vh)}
+button{font:inherit;font-size:16px;font-weight:600;padding:10px 22px;border-radius:50px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer}
+:fullscreen button{display:none}</style></head>
+<body><p id="t"></p><span class="timer" data-timer="always">꺼짐</span><button id="fs">전체 화면 (더블클릭)</button></body></html>`);
+  w.document.close();
+  const fs = () => w.document.fullscreenElement ? w.document.exitFullscreen() : w.document.documentElement.requestFullscreen?.();
+  w.document.getElementById('fs').onclick = fs;
+  w.document.ondblclick = fs;
+  tick();
+}
 
 /* ---------- 방 배정: 찬반이 섞이도록 ---------- */
-function assignRooms(players, size) {
+function assignRooms(players, size, noSolo) {
   const ids = Object.keys(players);
-  const n = Math.max(1, Math.round(ids.length / size));
+  // noSolo: 주제별로 나눌 때 혼자인 방이 생기지 않게 내림
+  const n = Math.max(1, (noSolo ? Math.floor : Math.round)(ids.length / size));
   const of = s => shuffle(ids.filter(u => stanceOf(players[u]) === s));
   const rooms = Array.from({ length: n }, () => []);
   of('pro').forEach((u, i) => rooms[i % n].push(u));
@@ -470,10 +541,38 @@ function placeLate(players, assign) {
   if (!nums.length) return null;
   for (const u of shuffle(Object.keys(players).filter(u => !out[u]))) {
     const s = stanceOf(players[u]);
+    // 학생이 주제를 고른 경우: 그 주제로 토론하는 방에 먼저 넣음
+    const same = choose() ? nums.filter(r => S.config?.roomTopics?.[r]?.motion === players[u]?.topic) : [];
     const score = r => { const m = Object.keys(out).filter(x => out[x] === r); return [m.filter(x => stanceOf(players[x]) === s).length, m.length]; };
-    out[u] = [...nums].sort((a, b) => { const A = score(a), B = score(b); return A[0] - B[0] || A[1] - B[1]; })[0];
+    out[u] = [...(same.length ? same : nums)].sort((a, b) => { const A = score(a), B = score(b); return A[0] - B[0] || A[1] - B[1]; })[0];
   }
   return out;
+}
+
+// 학생이 주제를 고른 경우: 같은 주제끼리 묶어서 그 안에서 찬반이 섞이게 방을 나눔. 안 고른 학생은 인원이 적은 주제로
+function assignByTopic(players, size) {
+  const groups = new Map(choices().map(t => [t.motion, []]));
+  if (!groups.size) return null;
+  const none = [];
+  for (const u of Object.keys(players)) (groups.get(players[u]?.topic) || none).push(u);
+  // 안 고른 학생은 누군가 고른 주제 중 인원이 적은 쪽으로 (아무도 안 고른 주제에 혼자 가지 않게)
+  for (const u of shuffle(none)) {
+    const live = [...groups.values()].filter(g => g.length);
+    shuffle(live.length ? live : [...groups.values()]).reduce((a, b) => b.length < a.length ? b : a).push(u);
+  }
+  const assign = {}, roomTopics = {};
+  let next = 1;
+  for (const t of choices()) {
+    const us = groups.get(t.motion);
+    if (!us.length) continue;
+    const local = assignRooms(Object.fromEntries(us.map(u => [u, players[u]])), size, true);
+    const map = {};
+    for (const [u, r] of Object.entries(local)) {
+      if (!map[r]) { map[r] = String(next++); roomTopics[map[r]] = { motion: t.motion, background: t.background || '' }; }
+      assign[u] = map[r];
+    }
+  }
+  return { assign, roomTopics };
 }
 
 /* ---------- 저장소: Firebase 또는 체험 모드 ---------- */
@@ -651,7 +750,7 @@ function renderStudent() {
   if (!S.owner) return show(errorView('토론방을 찾을 수 없어요', '입장 코드를 다시 확인해 주세요.'));
   const me = S.players?.[store.uid];
   const n = S.assign?.[store.uid] || '';
-  const key = [!!me, stage(), n, !me && !!S.state?.closed, perRoom()].join('|');
+  const key = [!!me, stage(), n, !me && !!S.state?.closed, perRoom(), choose()].join('|');
   if (key !== S.key) { S.key = key; S.refresh = null; studentLayout(me, stage(), n); }
   S.refresh?.();
   checkNotice();
@@ -697,16 +796,23 @@ function studentLayout(me, st, n) {
   if (st === 'join' || !n) {
     show(`<div class="student"><section class="box">
       <p class="eyebrow">나의 가명</p><p class="alias">${esc(me.alias)}</p>
+      <div id="choose" hidden></div>
       <div id="topic"></div>
       <div><p style="margin:0 0 8px;font-weight:600">이 주제에 대한 나의 입장</p>
         <div class="stance-pick" id="pick"></div></div>
       <p class="status" id="st"></p></section></div>`);
     S.refresh = () => {
       const p = S.players?.[store.uid] || {}, locked = stage() !== 'join', room = S.assign?.[store.uid];
-      const waitRoom = perRoom() && !room; // 방마다 다른 주제: 방이 정해져야 주제와 입장을 고름
-      $('#topic').innerHTML = waitRoom ? '<p class="motion">이번 토론은 방마다 주제가 달라요. 방이 정해지면 우리 방 주제가 여기에 나와요.</p>' : motionHTML(true, room);
-      $('#pick').parentElement.hidden = waitRoom;
-      if (waitRoom) { $('#st').textContent = '선생님이 방을 배정하는 중이에요. 잠시 기다려 주세요.'; return; }
+      const waitRoom = perRoom() && !(room && S.config?.roomTopics?.[room]?.motion); // 방마다 다른 주제: 방과 방 주제가 정해져야 입장을 고름
+      const picking = choose() && !room; // 학생이 주제 고르기: 방이 정해지기 전까지 주제를 고름
+      const mine = picking ? myChoice(p) : null;
+      $('#choose').hidden = !picking;
+      if (picking) drawChoose(p, locked);
+      $('#topic').innerHTML = waitRoom ? '<p class="motion">이번 토론은 방마다 주제가 달라요. 방이 정해지면 우리 방 주제가 여기에 나와요.</p>'
+        : picking ? (mine ? motionHTML(true, null, mine) : '') : motionHTML(true, room);
+      $('#pick').parentElement.hidden = waitRoom || (picking && !mine);
+      if (waitRoom) { $('#st').textContent = room ? `${room}번 방에 배정됐어요. 선생님이 우리 방 주제를 고르는 중이에요.` : '선생님이 방을 배정하는 중이에요. 잠시 기다려 주세요.'; return; }
+      if (picking && !mine) { $('#st').textContent = choices().length ? '토론하고 싶은 주제를 하나 고르거나 "랜덤"을 눌러 주세요.' : '선생님이 주제 목록을 준비하고 있어요. 잠시 기다려 주세요.'; return; }
       $('#pick').innerHTML = [['pro', '이 주장에 동의해요'], ['con', '이 주장에 동의하지 않아요']].map(([s, d]) => {
         const full = !locked && sideFull(s), n = othersWith(s) + (p.stance === s ? 1 : 0);
         return `<button class="${s}" data-act="stance" data-s="${s}" aria-pressed="${p.stance === s}" ${locked || full ? 'disabled' : ''}><b>${STANCE[s]}</b><span>${full ? '인원이 많아 지금은 고를 수 없어요' : d}</span><span>지금 ${n}명</span></button>`;
@@ -765,6 +871,22 @@ function studentLayout(me, st, n) {
     if (S.reply && S.chats?.[n]?.[S.reply]) msg.re = S.reply;
     if (await append(`chats/${n}`, msg)) { box.value = ''; S.reply = null; S.drawReply(); }
   };
+}
+
+// 학생이 주제 고르기: 주제 목록과 랜덤 버튼
+function drawChoose(p, locked) {
+  const P = Object.entries(S.players || {});
+  const cnt = m => P.filter(([u, x]) => x.topic === m).length;
+  $('#choose').innerHTML = `<p style="margin:0 0 8px;font-weight:600">토론할 주제 고르기</p>
+    <div class="topic-pick">${choices().map((t, i) => `<button data-act="pickTopic" data-i="${i}" aria-pressed="${p.topic === t.motion}" ${locked ? 'disabled' : ''}>
+      <b>${esc(t.motion)}</b><span>${cnt(t.motion)}명 골랐어요</span></button>`).join('')}
+      <button class="rand" data-act="pickRandom" ${locked || !choices().length ? 'disabled' : ''}><b>랜덤</b><span>사람이 적은 주제로 정해 줘요</span></button></div>`;
+}
+async function pickTopic(t) {
+  const me = S.players?.[store.uid];
+  if (stage() !== 'join' || S.assign?.[store.uid] || !t || me?.topic === t.motion) return;
+  try { await store.update(`rooms/${ROOM}/players/${store.uid}`, { topic: t.motion, stance: '' }); }
+  catch { toast('저장하지 못했어요. 연결을 확인하고 다시 해 주세요.'); }
 }
 
 // 토론이 끝난 뒤 최종 입장: 처음 입장(stance)과 따로 final에 저장
@@ -892,7 +1014,7 @@ function roomCards(withChat) {
     const mem = membersOf(n), ms = messages(n);
     const cnt = s => mem.filter(u => stanceOf(P[u]) === s).length;
     return `<article class="room"><h3>${esc(n)}번 방 <small>찬성 ${cnt('pro')} · 반대 ${cnt('con')}${withChat ? ` · 메시지 ${ms.length}` : ''}</small></h3>
-      ${perRoom() ? `<p class="room-topic">${esc(topicFor(n).motion)}</p>` : ''}
+      ${roomMode() ? `<p class="room-topic">${S.config?.roomTopics?.[n]?.motion ? esc(S.config.roomTopics[n].motion) : '주제 미정 · 오른쪽 위 "방별 주제"에서 골라 주세요'}</p>` : ''}
       ${memberList(n)}
       ${withChat ? `<div class="msgs" data-scroll="r${esc(n)}">${ms.length ? ms.map(m => msgHTML(m, n)).join('') : '<p class="empty">아직 메시지가 없어요.</p>'}</div>` : ''}</article>`;
   }).join('')}</div>`;
@@ -909,6 +1031,7 @@ const VIEWS = {
       <section class="box"><div class="row"><h2>토론 주제</h2>
           <span class="seg" id="modeSeg"></span></div>
         <p class="status" id="modeSt"></p>
+        <div id="commonTopic">
         <label for="preset">주제 목록에서 불러오기</label>
         <div class="row"><select id="preset" style="flex:1 1 220px;width:auto">${topicOptions('', '직접 입력')}</select>
           <button class="btn" data-act="libDel" id="libDel" hidden>목록에서 지우기</button></div>
@@ -917,6 +1040,7 @@ const VIEWS = {
         <label for="bg">배경 설명 <span class="status">(학생 화면에 나와요. 비워 두면 기본 안내가 나와요)</span></label>
         <textarea id="bg" rows="5" maxlength="600">${esc(topic().background)}</textarea>
         <div class="row"><button class="btn primary" data-act="saveTopic">주제 저장</button><span class="status" id="topicSt"></span></div>
+        </div>
       </section>
       <section class="box"><h2>AI로 주제 만들기</h2>
         <form id="aiForm" class="row"><label class="sr" for="kw">토론 주제 키워드</label>
@@ -934,6 +1058,10 @@ const VIEWS = {
       </details></div>
       <div class="col">
         <section class="box"><div class="row"><h2>참가자</h2><span id="realBtn2"></span></div><div id="roster"></div></section>
+        <section class="box" id="chBox" hidden><h2>학생이 고를 주제</h2>
+          <p class="status">학생 화면에 보여 줄 주제를 체크하고 저장해요. AI로 만든 주제도 여기에 나와요. 저장하면 빠진 주제를 골랐던 학생은 다시 골라요.</p>
+          <div id="chList" style="display:grid;gap:4px"></div>
+          <div class="row"><button class="btn primary" data-act="saveChoices">학생에게 보여 주기</button><span class="status" id="chSt"></span></div></section>
         <section class="box" id="rtBox" hidden><div class="row"><h2>방별 주제</h2>
             <button class="btn" data-act="spread" style="margin-left:auto">목록 주제를 방마다 나누기</button></div>
           <p class="status">방마다 주제를 고르면 그 방 학생들이 주제를 읽고 찬성과 반대를 골라요. 주제를 바꾸면 그 방 학생들의 입장은 처음부터 다시 골라요.</p>
@@ -956,20 +1084,36 @@ const VIEWS = {
       // 학번 순, 본명 없는 학생은 맨 아래에 들어온 순서로
       const rows = byStudentNo();
       $('#realBtn2').innerHTML = realBtn();
-      const pr = perRoom(), joinSt = stage() === 'join';
-      $('#modeSeg').innerHTML = [[false, '모든 방 같은 주제'], [true, '방마다 다른 주제']].map(([v, l]) =>
-        `<button class="btn ${pr === v ? 'on' : ''}" data-act="mode" data-v="${v}" aria-pressed="${pr === v}" ${joinSt ? '' : 'disabled'}>${l}</button>`).join('');
+      const pr = perRoom(), ch = choose(), joinSt = stage() === 'join', mode = ch ? 'choose' : pr ? 'room' : 'same';
+      $('#modeSeg').innerHTML = [['same', '모든 방 같은 주제'], ['room', '방마다 다른 주제'], ['choose', '학생이 주제 고르기']].map(([v, l]) =>
+        `<button class="btn ${mode === v ? 'on' : ''}" data-act="mode" data-v="${v}" aria-pressed="${mode === v}" ${joinSt ? '' : 'disabled'}>${l}</button>`).join('');
       $('#modeSt').textContent = !joinSt ? '토론을 시작한 뒤에는 주제 방식을 바꿀 수 없어요.'
-        : pr ? '방을 배정한 뒤 오른쪽 "방별 주제"에서 방마다 주제를 골라요. 주제를 정하지 않은 방은 아래 공통 주제로 토론해요.' : '모든 학생이 아래 주제 하나로 토론해요.';
-      $('#motionLabel').textContent = pr ? '공통 주제 문장 (주제를 따로 고르지 않은 방)' : '주제 문장';
+        : ch ? '아래 "학생이 고를 주제"에서 주제를 2개 이상 골라 저장해요. 학생은 주제를 직접 고르거나 랜덤을 누르고, 방은 같은 주제끼리 묶여요.'
+        : pr ? '방을 배정하면 주제 목록의 주제가 방마다 하나씩 들어가요. 오른쪽 "방별 주제"에서 방마다 바꿀 수 있어요. 새 주제는 아래 "AI로 주제 만들기"로 목록에 넣어요.' : '모든 학생이 아래 주제 하나로 토론해요.';
+      $('#commonTopic').hidden = pr || ch;
       $('#rtBox').hidden = !pr;
+      $('#chBox').hidden = !ch;
+      if (ch) {
+        const sig = JSON.stringify([choices().map(t => t.motion), library().length, joinSt]);
+        if ($('#chList').dataset.sig !== sig) {
+          $('#chList').dataset.sig = sig;
+          const on = new Set(choices().map(t => t.motion));
+          const all = [...choices().filter(t => !allTopics().some(x => x.motion === t.motion)), ...allTopics()];
+          $('#chList').innerHTML = all.map((t, i) => `<label class="ch-row"><input type="checkbox" data-m="${esc(t.motion)}" ${on.has(t.motion) ? 'checked' : ''} ${joinSt ? '' : 'disabled'}>
+            <span>${esc(t.motion)}${t.ai ? ' <span class="badge">AI</span>' : ''}</span><span class="status" data-cnt="${esc(t.motion)}"></span></label>`).join('');
+        }
+        const P = Object.values(S.players || {});
+        $('#chList').querySelectorAll('[data-cnt]').forEach(el => { const m = el.dataset.cnt; el.textContent = choices().some(t => t.motion === m) ? `${P.filter(p => p.topic === m).length}명` : ''; });
+        const none = P.filter(p => !myChoice(p)).length;
+        $('#chSt').textContent = `${choices().length}개를 학생에게 보여 주는 중${none ? ` · 아직 안 고른 학생 ${none}명` : ''}`;
+      }
       if (pr) {
         const nums = roomNums();
         const sig = JSON.stringify([nums, S.config?.roomTopics || {}, library().length, joinSt]);
         if ($('#rtList').dataset.sig !== sig) {
           $('#rtList').dataset.sig = sig;
           $('#rtList').innerHTML = nums.length ? nums.map(n => `<div class="rt-row"><label for="rt${esc(n)}"><b>${esc(n)}번 방</b></label>
-            <select id="rt${esc(n)}" data-room="${esc(n)}" ${joinSt ? '' : 'disabled'}>${topicOptions(S.config?.roomTopics?.[n]?.motion || '', '공통 주제: ' + cut(topic().motion, 30))}</select></div>`).join('')
+            <select id="rt${esc(n)}" data-room="${esc(n)}" ${joinSt ? '' : 'disabled'}>${topicOptions(S.config?.roomTopics?.[n]?.motion || '', '주제를 골라 주세요')}</select></div>`).join('')
             : '<p class="empty">먼저 아래에서 방을 배정해 주세요.</p>';
         }
       }
@@ -979,10 +1123,12 @@ const VIEWS = {
         ${rows.map(([u, p]) => `<tr><td>${realOf(u)}</td><td>${esc(p.alias)}</td><td>${badge(p)}</td><td>${S.assign?.[u] ? esc(S.assign[u]) + '번' : '—'}</td></tr>`).join('')}
         </tbody></table></div>` : '<p class="empty">아직 들어온 학생이 없어요. 위의 "입장 QR"을 띄워 주세요.</p>';
       const has = roomNums().length > 0, open = stage() === 'join';
-      $('#assignHelp').textContent = pr ? '인원을 고르게 무작위로 나눠요. 다시 배정하면 학생들은 새 방의 주제를 보고 입장을 처음부터 다시 골라요.'
+ $('#assignHelp').textContent = ch ? '같은 주제를 고른 학생끼리 묶고, 그 안에서 찬성과 반대가 섞이게 나눠요. 주제를 안 고른 학생은 인원이 적은 주제로 들어가요.'
+        : pr ? '인원을 고르게 무작위로 나눠요. 다시 배정하면 학생들은 새 방의 주제를 보고 입장을 처음부터 다시 골라요.'
         : '찬성과 반대가 각 방에 고르게 섞이도록 무작위로 나눠요. 미선택 학생은 인원이 적은 방에 들어가요.';
       $('#assignBtns').innerHTML = `<button class="btn primary" data-act="shuffle" ${rows.length && open ? '' : 'disabled'}>${has ? '다시 랜덤 배정' : '랜덤 배정'}</button>
-        <button class="btn" data-act="late" ${has ? '' : 'disabled'}>새로 온 학생만 배정</button>`;
+        <button class="btn" data-act="late" ${has ? '' : 'disabled'}>새로 온 학생만 배정</button>
+        <button class="btn" data-act="unassign" ${has && open ? '' : 'disabled'}>배정 취소</button>`;
       $('#preview').innerHTML = (open ? '' : '<p class="status">토론이 시작된 뒤에는 새로 온 학생만 배정할 수 있어요.</p>') + lateBanner() + (has ? roomCards(false) : '');
     }
   },
@@ -995,7 +1141,8 @@ const VIEWS = {
           <span id="customBox" class="row" hidden><label class="sr" for="minsCustom">제한시간 직접 입력(분)</label>
             <input id="minsCustom" type="number" inputmode="numeric" min="1" max="90" value="30" style="width:5.5em">분</span>
           <button class="btn" data-act="timerStart">시작</button><button class="btn" data-act="timerAdd">+1분</button><button class="btn" data-act="timerStop">끄기</button>
-          <span class="timer big" data-timer="always">꺼짐</span></div>
+          <span class="timer big" data-timer="always">꺼짐</span>
+          <button class="btn" data-act="bigTimer" title="새 창에 타이머를 크게 띄워요. 그 창을 교실 화면으로 옮겨 쓰세요">새 창에 크게 보기</button></div>
         <div class="row phase"><b>단계 공지</b><span id="phaseBtns" class="row"></span></div>
         <form id="nf" class="row"><label for="nt"><b>직접 공지</b></label>
           <input id="nt" maxlength="80" placeholder="학생 화면에 팝업으로 떠요" style="flex:1 1 240px;width:auto">
@@ -1046,9 +1193,10 @@ const VIEWS = {
 
 /* ---------- 주제 바꾸기와 입장 초기화 (방마다 다른 주제) ---------- */
 // 선생님이 학생 입장을 지움: 보안 규칙에서 방 주인은 players를 고칠 수 있음
-function clearStances(uids) {
+function clearStances(uids, withTopic) {
   const patch = {};
   uids.filter(u => S.players?.[u]?.stance).forEach(u => patch[`${u}/stance`] = '');
+  if (withTopic) uids.filter(u => S.players?.[u]?.topic).forEach(u => patch[`${u}/topic`] = null);
   if (!Object.keys(patch).length) return Promise.resolve(true);
   return Promise.resolve().then(() => store.update(`rooms/${ROOM}/players`, patch)).then(() => true)
     .catch(() => { toast('학생 입장을 초기화하지 못했어요. 새 보안 규칙을 올렸는지 확인해 주세요.'); return false; });
@@ -1059,6 +1207,17 @@ async function setRoomTopic(n, id, sel) {
   if (id && !t) return;
   if (await write(`config/roomTopics/${n}`, t ? { motion: t.motion, background: t.background || '' } : null)) await clearStances(membersOf(n));
   else if (sel) sel.closest('#rtList').dataset.sig = '';
+}
+// 주제가 없는 방에 목록 주제를 아직 안 쓴 것부터 하나씩 넣음 (이미 고른 방은 그대로)
+async function fillRoomTopics(assign) {
+  const nums = [...new Set(Object.values(assign || {}))].sort((a, b) => a - b), cur = S.config?.roomTopics || {}, list = allTopics();
+  const empty = nums.filter(n => !cur[n]?.motion);
+  if (!empty.length || !list.length) return;
+  const used = new Set(nums.map(n => cur[n]?.motion).filter(Boolean));
+  const fresh = [...list.filter(t => !used.has(t.motion)), ...list];
+  const upd = { ...cur };
+  empty.forEach((n, i) => { const t = fresh[i % fresh.length]; upd[n] = { motion: t.motion, background: t.background || '' }; });
+  await write('config/roomTopics', upd);
 }
 async function spreadTopics() {
   const nums = roomNums(), list = allTopics();
@@ -1073,7 +1232,7 @@ async function spreadTopics() {
 async function genTopics() {
   const kw = $('#kw').value.trim();
   if (!kw) return toast('키워드를 넣어 주세요.');
-  const btn = $('#aiGo'); btn.disabled = true; $('#aiTopicSt').textContent = 'AI가 주제를 만드는 중이에요. 20초쯤 걸릴 수 있어요…';
+  const btn = $('#aiGo'); btn.disabled = true; $('#aiTopicSt').textContent = 'AI가 주제를 만드는 중이에요. 몇 초면 돼요…';
   try {
     const r = await askAI(TOPIC_SYS, `키워드: ${kw}\n이미 쓴 주제(겹치지 않게): ${allTopics().map(t => t.motion).join(' / ')}`, TOPIC_SCHEMA);
     S.aiTopics = (r.topics || []).filter(t => t.motion).map(t => ({ motion: polishMotion(t.motion).slice(0, 80), background: String(t.background || '').replace(/\\n/g, '\n').trim().slice(0, 600) }));
@@ -1087,8 +1246,8 @@ function drawAITopics() {
   box.innerHTML = S.aiTopics.map((t, i) => `<div class="ai-card">
     <label for="am${i}">후보 ${i + 1} 주제 문장</label><input id="am${i}" maxlength="80" value="${esc(t.motion)}">
     <label for="ab${i}">배경 설명</label><textarea id="ab${i}" rows="5" maxlength="600">${esc(t.background)}</textarea>
-    <div class="row">${perRoom() ? '' : `<button class="btn primary" data-act="aiOk" data-i="${i}" data-use="1">OK · 이 주제로 토론</button>`}
-      <button class="btn ${perRoom() ? 'primary' : ''}" data-act="aiOk" data-i="${i}">OK · 주제 목록에 넣기</button>
+    <div class="row">${roomMode() ? '' : `<button class="btn primary" data-act="aiOk" data-i="${i}" data-use="1">OK · 이 주제로 토론</button>`}
+      <button class="btn ${roomMode() ? 'primary' : ''}" data-act="aiOk" data-i="${i}">OK · 주제 목록에 넣기</button>
       <button class="btn" data-act="aiDrop" data-i="${i}">빼기</button></div></div>`).join('');
 }
 function aiOk(b) {
@@ -1292,11 +1451,27 @@ const ACTS = {
   },
   aiClear: () => { try { localStorage.removeItem(AI_KEY); } catch {} toast('API 키를 지웠어요.'); render(); },
   mode: async b => {
-    const v = b.dataset.v === 'true';
-    if (v === perRoom() || stage() !== 'join') return;
-    const picked = Object.values(S.players || {}).some(p => stanceOf(p));
-    if (picked && !confirm('주제 방식을 바꾸면 학생들이 고른 입장이 모두 지워지고 처음부터 다시 골라요. 바꿀까요?')) return;
-    if (await write('config/perRoom', v)) { await clearStances(Object.keys(S.players || {})); drawAITopics(); }
+    const v = b.dataset.v, cur = choose() ? 'choose' : perRoom() ? 'room' : 'same';
+    if (v === cur || stage() !== 'join') return;
+    const picked = Object.values(S.players || {}).some(p => stanceOf(p) || p.topic);
+    if (picked && !confirm('주제 방식을 바꾸면 학생들이 고른 입장과 주제가 모두 지워지고 처음부터 다시 골라요. 바꿀까요?')) return;
+    if (!(await write('config/perRoom', v === 'room')) || !(await write('config/choose', v === 'choose'))) return;
+    if (v === 'choose' && !choices().length) { // 처음이면 주제 목록 앞쪽 3개를 미리 체크
+      const first = allTopics().slice(0, 3).map(t => ({ motion: t.motion, background: t.background || '' }));
+      await write('config/choices', first);
+    }
+    await clearStances(Object.keys(S.players || {}), true); drawAITopics();
+  },
+  saveChoices: async () => {
+    const ms = [...document.querySelectorAll('#chList input:checked')].map(x => x.dataset.m);
+    if (ms.length < 2) return toast('주제를 2개 이상 골라 주세요.');
+    const all = [...choices(), ...allTopics()];
+    const out = ms.map(m => all.find(t => t.motion === m)).filter(Boolean).map(t => ({ motion: t.motion, background: t.background || '' }));
+    if (!(await write('config/choices', out))) return;
+    const gone = Object.keys(S.players || {}).filter(u => S.players[u].topic && !ms.includes(S.players[u].topic));
+    await clearStances(gone, true);
+    $('#chList').dataset.sig = '';
+    toast(`주제 ${out.length}개를 학생 화면에 보여 줘요.`);
   },
   spread: () => spreadTopics(),
   libDel: () => {
@@ -1346,19 +1521,43 @@ const ACTS = {
   },
   defaultBanned: () => { $('#banned').value = DEFAULT_BANNED.join(', '); $('#bannedSt').textContent = '저장을 눌러야 적용돼요.'; },
   shuffle: async () => {
+    if (choose()) { // 같은 주제끼리 방 만들기 (입장은 그대로)
+      const r = assignByTopic(S.players || {}, S.size);
+      if (!r) return toast('먼저 "학생이 고를 주제"를 저장해 주세요.');
+      if (await write('config/roomTopics', r.roomTopics)) await write('assign', r.assign);
+      return;
+    }
     if (perRoom() && Object.values(S.players || {}).some(p => stanceOf(p)) && !confirm('다시 배정하면 학생들은 새 방의 주제로 입장을 처음부터 다시 골라요. 배정할까요?')) return;
-    if (await write('assign', assignRooms(perRoom() ? Object.fromEntries(Object.keys(S.players || {}).map(u => [u, {}])) : S.players || {}, S.size)) && perRoom())
-      await clearStances(Object.keys(S.players || {}));
+    const out = assignRooms(perRoom() ? Object.fromEntries(Object.keys(S.players || {}).map(u => [u, {}])) : S.players || {}, S.size);
+    if (await write('assign', out) && perRoom()) { await clearStances(Object.keys(S.players || {})); await fillRoomTopics(out); }
   },
-  late: () => { const out = placeLate(S.players || {}, S.assign || {}); write('assign', out || assignRooms(S.players || {}, S.size)); },
+  bigTimer: () => openTimerWin(),
+  unassign: async () => { // 배정하기 전 상태로: 방과 방별 주제를 비움
+    if (stage() !== 'join') return toast('토론을 시작한 뒤에는 배정을 취소할 수 없어요.');
+    if (!confirm(perRoom() ? '방 배정과 방별 주제를 모두 지우고, 학생들이 고른 입장도 처음으로 돌려요. 취소할까요?' : '방 배정을 지워요. 학생들이 고른 입장과 주제는 그대로예요. 취소할까요?')) return;
+    if (!await write('assign', null)) return;
+    if (roomMode()) await write('config/roomTopics', null);
+    if (perRoom()) await clearStances(Object.keys(S.players || {}));
+    toast('방 배정을 취소했어요.');
+  },
+  late: async () => { const out = placeLate(S.players || {}, S.assign || {}); if (!out) return ACTS.shuffle(); if (await write('assign', out) && perRoom()) await fillRoomTopics(out); },
   del: b => write(`chats/${b.dataset.room}/${b.dataset.mid}`, null),
   reply: b => { S.reply = b.dataset.mid; S.drawReply?.(); $('#msg')?.focus(); },
   unreply: () => { S.reply = null; S.drawReply?.(); $('#msg')?.focus(); },
   final: b => { if (stage() === 'end') write(`players/${store.uid}/final`, b.dataset.s); },
+  pickTopic: b => pickTopic(choices()[+b.dataset.i]),
+  pickRandom: () => {
+    const P = Object.entries(S.players || {}).filter(([u]) => u !== store.uid);
+    const cs = choices(), cnt = t => P.filter(([, x]) => x.topic === t.motion).length;
+    const min = Math.min(...cs.map(cnt));
+    const t = pick(cs.filter(x => cnt(x) === min));
+    if (t) { pickTopic(t); toast(`"${cut(t.motion, 24)}" 주제로 정해졌어요.`); }
+  },
   stance: b => {
     if (stage() !== 'join') return;
-    if (perRoom() && !S.assign?.[store.uid]) return;
-    if (sideFull(b.dataset.s)) return toast(`${perRoom() ? '우리 방에서 ' : ''}${STANCE[b.dataset.s]} 인원이 이미 ${gapLimit()}명 더 많아요. 인원을 맞추기 위해 다른 쪽을 골라 주세요.`);
+    if (perRoom() && !S.config?.roomTopics?.[S.assign?.[store.uid]]?.motion) return;
+    if (choose() && !S.assign?.[store.uid] && !myChoice(S.players?.[store.uid])) return;
+    if (sideFull(b.dataset.s)) return toast(`${S.assign?.[store.uid] && roomMode() ? '우리 방에서 ' : choose() ? '이 주제에서 ' : ''}${STANCE[b.dataset.s]} 인원이 이미 ${gapLimit()}명 더 많아요. 인원을 맞추기 위해 다른 쪽을 골라 주세요.`);
     write(`players/${store.uid}/stance`, b.dataset.s);
   }
 };
