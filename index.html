@@ -100,6 +100,8 @@ textarea{line-height:1.7}
 .start-card{max-width:520px}
 .min-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .min-grid .btn{font-size:1.05rem;padding:.7em 0}
+.min-more{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+#startBox .btn.on{background:var(--house);color:#fff;border-color:var(--house)}
 .modal-text{margin:0;font-size:1.4rem;font-weight:600;letter-spacing:-.02em;line-height:1.4;white-space:pre-wrap}
 
 /* 첫 화면 */
@@ -239,8 +241,19 @@ textarea{line-height:1.7}
 .flow .d{font-size:.85rem;font-weight:700}
 .moves{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9em;color:var(--muted)}
 .moves b{color:var(--ink)}
+.mv-btn{margin-left:auto;border:0;background:transparent;color:var(--muted);line-height:0;padding:5px;flex:none;border-radius:50%;cursor:pointer}
+.mv-btn:hover,.mv-btn:focus-visible{background:var(--gold-soft);color:var(--ink)}
+.who-moved{width:100%;border-collapse:collapse;font-size:.92em}
+.who-moved th{text-align:left;font-weight:600;color:var(--muted);font-size:.85em;padding:4px 6px;border-bottom:1px solid var(--line)}
+.who-moved td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.who-moved tr:last-child td{border-bottom:0}
+.who-moved tr.moved td{background:var(--gold-soft)}
+.who-moved td:nth-child(3){color:var(--muted);width:1.5em;text-align:center}
+.how{font-weight:700;font-size:.9em}
+.how.moved{color:var(--warn)}.how.keep{color:var(--civic)}.how.none{color:var(--muted)}
 .mlist{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:.92em}
 .mlist li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlist li:has(.mv-btn){display:flex;align-items:center;gap:.35em}
 .mlist .real{font-weight:600;margin-left:.4em}
 .room .msgs{height:340px;border:0;background:var(--paper);padding:10px;border-radius:14px}
 .room .msg{max-width:100%;font-size:.92em}
@@ -752,7 +765,7 @@ function renderLanding() {
         <label for="code">입장 코드 6자리</label>
         <div class="inline-go"><input id="code" inputmode="numeric" maxlength="6" autocomplete="off" required pattern="[0-9]{6}">
         <button class="btn primary">입장</button></div></form>
-      <section class="box"><h2>선생님</h2>
+      <section class="box"><h2>선생님</h2><p class="status">토론방을 새로 열면 입장 코드와 QR이 만들어져요.</p>
         <div class="inline-go center"><button class="btn primary" id="toDash">선생님 화면으로</button></div></section>
     </div></section>`);
   $('#join').onsubmit = e => { e.preventDefault(); go('room=' + $('#code').value); };
@@ -1031,21 +1044,24 @@ function statsHTML() {
     <span class="pro" style="width:${o.pro / t * 100}%">${o.pro ? '찬성 ' + o.pro : ''}</span><span class="con" style="width:${o.con / t * 100}%">${o.con ? '반대 ' + o.con : ''}</span></div></div>`; };
   // 주제별로 묶기
   const groups = new Map();
-  for (const [u, p] of Object.entries(S.players || {})) {
+  for (const [u, p] of byStudentNo()) {
     const m = topicOfPlayer(u, p);
     if (!groups.has(m)) groups.set(m, {});
     groups.get(m)[u] = p;
   }
   const delta = (a, b) => b - a ? `${b > a ? '▲' : '▼'} ${Math.abs(b - a)}명 ${b > a ? '늘었어요' : '줄었어요'}` : '변화 없음';
   const cards = [...groups.entries()].map(([m, ps], i) => {
-    const t = stanceStats(ps), moved = Object.entries(ps).filter(([, p]) => stanceOf(p) && STANCE[p.final] && p.final !== p.stance);
+    const t = stanceStats(ps);
+    const how = p => { const a = stanceOf(p), f = STANCE[p.final] ? p.final : ''; return !f ? ['미응답', 'none'] : !a ? ['새로 고름', 'none'] : a === f ? ['유지', 'keep'] : ['바꿈', 'moved']; };
     return `<article class="tstat"><h3><small>주제 ${i + 1} · 응답 ${t.answered} / ${t.total}명</small>${esc(m)}</h3>
       <div class="flow">${['pro', 'con'].map(s => `<div class="${s}"><b>${STANCE[s]}</b>
         <span class="num">${t.first[s]}<small>→</small>${t.final[s]}</span><span class="d">${delta(t.first[s], t.final[s])}</span></div>`).join('')}</div>
       ${bar('처음', t.first)}${bar('최종', t.final)}
       <div class="moves"><span>유지 <b>${t.keep}명</b></span><span>찬성 → 반대 <b>${t.p2c}명</b></span><span>반대 → 찬성 <b>${t.c2p}명</b></span>${t.none2 ? `<span>처음 미선택 → 선택 <b>${t.none2}명</b></span>` : ''}</div>
-      ${moved.length ? `<ul class="mlist">${moved.map(([u, p]) =>
-        `<li>${badge({ stance: p.stance })}→ ${badge({ stance: p.final })}${esc(p.alias)}${S.showReal ? `<span class="real">${esc(S.real?.[u] || '')}</span>` : ''}</li>`).join('')}</ul>` : ''}
+      <table class="who-moved"><thead><tr><th>학생</th><th>처음</th><th></th><th>최종</th><th>변화</th></tr></thead><tbody>
+        ${Object.entries(ps).map(([u, p]) => { const [h, k] = how(p); return `<tr class="${k}"><td>${S.showReal && S.real?.[u] ? `<b>${esc(S.real[u])}</b> ` : ''}<span class="status">${esc(p.alias)}</span></td>
+          <td>${badge({ stance: p.stance })}</td><td>→</td><td>${badge({ stance: STANCE[p.final] ? p.final : '' })}</td><td><span class="how ${k}">${h}</span></td></tr>`; }).join('')}
+      </tbody></table>
     </article>`;
   }).join('');
   return `<h2>최종 입장 통계 <span class="status">응답 ${r.answered} / ${r.total}명</span></h2>
@@ -1137,7 +1153,7 @@ function realOf(u) {
 }
 function memberList(n) {
   const P = S.players || {};
-  return `<ul class="mlist">${membersOf(n).map(u => `<li data-move="${esc(u)}">${badge(P[u])}${esc(P[u]?.alias || '')}${S.showReal ? `<span class="real">${esc(S.real?.[u] || '')}</span>` : ''}</li>`).join('')}</ul>`;
+  return `<ul class="mlist">${membersOf(n).map(u => `<li data-move="${esc(u)}">${badge(P[u])}${esc(P[u]?.alias || '')}${S.showReal ? `<span class="real">${esc(S.real?.[u] || '')}</span>` : ''}<button type="button" class="mv-btn" data-mv="${esc(u)}" title="다른 방으로 옮기기" aria-label="다른 방으로 옮기기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></li>`).join('')}</ul>`;
 }
 function roomCards(withChat) {
   const nums = roomNums(), P = S.players || {};
@@ -1310,9 +1326,6 @@ const VIEWS = {
         <p class="status">학생이 쓴 메시지와 입장 변화를 바탕으로 AI(Gemini)가 ${SET_MIN}~${SET_MAX}바이트(나이스 기준) 초안을 써요. 고치면 자동으로 저장돼요. AI에는 학생 메시지와 입장만 보내고, 학번·이름·가명은 보내지 않아요. 무료 키로 보낸 내용은 Google이 서비스 개선에 쓸 수 있으니 학교 개인정보 지침을 확인해 주세요.</p>
         <div class="row"><button class="btn primary" data-act="setAll">빈 칸 모두 AI로 쓰기</button><span class="status" id="setSt"></span></div>
         <div class="set-list" id="setRows"></div></details>
-      <section class="box"><h2>토론방 삭제</h2>
-        <p class="status">수업이 끝나면 이 토론방을 서버에서 통째로 지워요. 학생 본명, 대화, 입장, 세특이 모두 지워지고 되돌릴 수 없어요. 먼저 위의 "엑셀로 내보내기"로 기록을 저장해 두세요.</p>
-        <div class="row"><button class="btn danger" data-act="deleteRoom">토론방 닫고 기록 삭제</button></div></section>
       <div id="rooms"></div>`,
     bind: () => {
       $('#setRows').addEventListener('input', e => { const ta = e.target.closest('textarea[data-u]'); if (ta) noteEdited(ta); });
@@ -1569,28 +1582,50 @@ async function exportXlsx() {
 }
 
 // 토론 시작: 제한시간을 고르면 토론과 타이머가 함께 시작
-function openStartBox() {
+let startAgain = false, startMin = null;
+// 제한시간은 고르기만 하고, 아래 '토론 시작'(또는 '다시 열기')을 눌러야 시작
+function openStartBox(again = false) {
+  startAgain = again;
   let box = document.getElementById('startBox');
   if (!box) {
     box = document.createElement('div'); box.id = 'startBox'; box.className = 'modal'; box.hidden = true;
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'startTitle');
-    box.innerHTML = `<div class="modal-card start-card"><p class="modal-text" id="startTitle">제한시간을 고르면 바로 토론이 시작돼요</p>
-      <div class="min-grid">${[1, 2, 3, 5, 7, 10, 15, 20].map(m => `<button class="btn" data-min="${m}">${m}분</button>`).join('')}</div>
-      <form class="inline-go" id="startCustom"><label class="sr" for="startMins">직접 입력(분)</label>
-        <input id="startMins" type="number" inputmode="numeric" min="1" max="90" placeholder="직접 입력 (분)"><button class="btn primary">이 시간으로 시작</button></form>
-      <div class="row" style="justify-content:space-between"><button class="btn" data-min="0">타이머 없이 시작</button><button class="btn" data-min="cancel">취소</button></div></div>`;
+    box.innerHTML = `<div class="modal-card start-card"><p class="modal-text" id="startTitle"></p>
+      <div class="min-grid">${[1, 2, 3, 5, 7, 10, 15, 20].map(m => `<button type="button" class="btn" data-min="${m}" aria-pressed="false">${m}분</button>`).join('')}</div>
+      <div class="min-more"><label class="sr" for="startMins">직접 입력(분)</label>
+        <input id="startMins" type="number" inputmode="numeric" min="1" max="90" placeholder="직접 입력 (분)">
+        <button type="button" class="btn" data-min="0" aria-pressed="false">타이머 없이</button></div>
+      <p class="status" id="startPick" aria-live="polite"></p>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="startCancel">취소</button><button type="button" class="btn primary" id="startGo" disabled></button></div></div>`;
     document.body.append(box);
-    const go = async m => {
-      if (m === 'cancel') { box.hidden = true; return; }
-      m = Math.round(+m);
-      if (m && !(m >= 1 && m <= 90)) return toast('제한시간은 1분에서 90분 사이로 넣어 주세요.');
-      box.hidden = true;
-      if (await setState({ stage: 'debate', ...(m ? { timer: { endsAt: now() + m * 60000 } } : {}) })) toast(m ? `토론을 시작했어요. 제한시간 ${m}분이에요.` : '토론을 시작했어요.');
+    const inp = box.querySelector('#startMins'), goBtn = box.querySelector('#startGo');
+    const pick = m => {
+      startMin = m;
+      box.querySelectorAll('[data-min]').forEach(b => { const on = m !== null && b.dataset.min == m && !inp.value; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      goBtn.disabled = m === null;
+      box.querySelector('#startPick').textContent = m === null ? '제한시간을 골라 주세요.' : m ? `제한시간 ${m}분` : '타이머 없이 진행';
     };
-    box.addEventListener('click', e => { const b = e.target.closest('[data-min]'); if (b) go(b.dataset.min); else if (e.target === box) box.hidden = true; });
-    box.querySelector('#startCustom').onsubmit = e => { e.preventDefault(); go(box.querySelector('#startMins').value || 'x'); };
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-min]');
+      if (b) { inp.value = ''; pick(+b.dataset.min); } else if (e.target === box) box.hidden = true;
+    });
+    inp.addEventListener('input', () => { const v = Math.round(+inp.value); pick(inp.value && v >= 1 && v <= 90 ? v : null); });
+    box.querySelector('#startCancel').onclick = () => { box.hidden = true; };
+    const go = async () => {
+      const m = startMin;
+      if (m === null) return toast(inp.value ? '제한시간은 1분에서 90분 사이로 넣어 주세요.' : '제한시간을 먼저 골라 주세요.');
+      box.hidden = true;
+      const w = startAgain ? '다시 열었어요' : '시작했어요';
+      if (await setState({ stage: 'debate', timer: m ? { endsAt: now() + m * 60000 } : null })) toast(m ? `토론을 ${w}. 제한시간 ${m}분이에요.` : `토론을 ${w}.`);
+    };
+    goBtn.onclick = go;
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     box.addEventListener('keydown', e => { if (e.key === 'Escape') box.hidden = true; });
+    box._pick = pick; box._inp = inp;
   }
+  box.querySelector('#startTitle').textContent = again ? '제한시간을 고른 뒤 다시 열기를 눌러 주세요' : '제한시간을 고른 뒤 토론 시작을 눌러 주세요';
+  box.querySelector('#startGo').textContent = again ? '토론 다시 열기' : '토론 시작';
+  box._inp.value = ''; box._pick(null);
   box.hidden = false;
   box.querySelector('[data-min="3"]').focus();
 }
@@ -1705,7 +1740,7 @@ button{justify-self:start;font:inherit;font-size:16px;font-weight:600;padding:10
   close: () => setState({ closed: !S.state?.closed }),
   start: () => openStartBox(),
   finish: () => setState({ stage: 'end', timer: null }),
-  reopen: () => setState({ stage: 'debate' }),
+  reopen: () => openStartBox(true),
   phase: b => sendNotice(PHASES[+b.dataset.i].text, +b.dataset.i),
   clearNotice: () => setState({ notice: null }),
   timerStart: () => {
@@ -1796,6 +1831,7 @@ button{justify-self:start;font:inherit;font-size:16px;font-weight:600;padding:10
   }
 };
 // 숨은 기능: 선생님 화면 방 카드에서 학생을 더블클릭하면 원하는 방으로 옮김
+root.addEventListener('click', e => { const b = TEACHER && e.target.closest('[data-mv]'); if (b) { e.stopPropagation(); moveStudent(b.dataset.mv); } });
 root.addEventListener('dblclick', e => { const li = TEACHER && e.target.closest('[data-move]'); if (li) moveStudent(li.dataset.move); });
 async function moveStudent(u) {
   const p = S.players?.[u]; if (!p) return;
