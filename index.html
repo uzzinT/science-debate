@@ -1235,9 +1235,9 @@ const VIEWS = {
       <div class="col">
         <section class="box"><div class="row"><h2>참가자</h2><span id="realBtn2"></span></div><div id="roster"></div></section>
         <section class="box" id="chBox" hidden><h2>학생이 고를 주제</h2>
-          <p class="status">학생 화면에 보여 줄 주제를 체크하고 저장해요. AI로 만들거나 왼쪽에서 직접 쓴 주제도 여기에 나와요. 저장하면 빠진 주제를 골랐던 학생은 다시 골라요.</p>
+          <p class="status">학생이 고를 주제를 체크하고 저장해요. 학생 화면에 언제 보일지는 왼쪽의 "주제 공개"로 정해요. AI로 만들거나 왼쪽에서 직접 쓴 주제도 여기에 나와요. 저장하면 빠진 주제를 골랐던 학생은 다시 골라요.</p>
           <div id="chList" style="display:grid;gap:4px"></div>
-          <div class="row"><button class="btn primary" data-act="saveChoices">학생에게 보여 주기</button><span class="status" id="chSt"></span></div></section>
+          <div class="row"><button class="btn primary" data-act="saveChoices">고를 주제 저장</button><span class="status" id="chSt"></span></div></section>
         <section class="box" id="rtBox" hidden><div class="row"><h2>방별 주제</h2>
             <button class="btn" data-act="spread" style="margin-left:auto">목록 주제를 방마다 나누기</button></div>
           <p class="status">방마다 주제를 고르면 그 방 학생들이 주제를 읽고 찬성과 반대를 골라요. 주제를 바꾸면 그 방 학생들의 입장은 처음부터 다시 골라요.</p>
@@ -1289,7 +1289,7 @@ const VIEWS = {
         const P = Object.values(S.players || {});
         $('#chList').querySelectorAll('[data-cnt]').forEach(el => { const m = el.dataset.cnt; el.textContent = choices().some(t => t.motion === m) ? `${P.filter(p => p.topic === m).length}명` : ''; });
         const none = P.filter(p => !myChoice(p)).length;
-        $('#chSt').textContent = `${choices().length}개를 학생에게 보여 주는 중${none ? ` · 아직 안 고른 학생 ${none}명` : ''}`;
+        $('#chSt').textContent = `주제 ${choices().length}개 저장됨${S.state?.topicHidden ? ' · 학생에게는 아직 숨김' : ' · 학생에게 보이는 중'}${none ? ` · 아직 안 고른 학생 ${none}명` : ''}`;
       }
       if (pr) {
         const nums = roomNums();
@@ -1721,7 +1721,7 @@ button{justify-self:start;font:inherit;font-size:16px;font-weight:600;padding:10
     const gone = Object.keys(S.players || {}).filter(u => S.players[u].topic && !ms.includes(S.players[u].topic));
     await clearStances(gone, true);
     $('#chList').dataset.sig = '';
-    toast(`주제 ${out.length}개를 학생 화면에 보여 줘요.`);
+    toast(S.state?.topicHidden ? `주제 ${out.length}개를 저장했어요. "주제 공개"를 누르면 학생에게 보여요.` : `주제 ${out.length}개를 저장했어요. 학생 화면에 바로 보여요.`);
   },
   spread: () => spreadTopics(),
   libDel: () => {
