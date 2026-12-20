@@ -50,6 +50,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.primary:hover:not(:disabled){background:var(--brand);border-color:var(--brand)}
 .btn.big{font-size:1.05rem;padding:.75em 1.75em}
 .btn.primary:disabled,.btn.on:disabled{background:var(--off-bg);border-color:transparent;color:var(--off-ink)}
+.btn.warn-line{border-color:var(--con);color:var(--con)}
+.btn.warn-line:hover:not(:disabled){background:var(--con-soft)}
 .btn.danger{background:var(--con);border-color:var(--con);color:#fff}
 .btn.on{background:var(--house);border-color:var(--house);color:#fff}
 .btn.on:hover:not(:disabled){background:var(--uplift);border-color:var(--uplift)}
@@ -205,6 +207,21 @@ textarea{line-height:1.7}
 .room{background:var(--card);border:0;border-radius:12px;box-shadow:var(--shadow);padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
 .room h3{font-size:1.25rem;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .room h3 small{font-family:var(--body);font-size:.75rem;color:var(--muted)}
+/* 주제별 최종 입장 변화 */
+.tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.tstat{border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:12px;align-content:start}
+.tstat h3{font-size:1.08rem;line-height:1.45;color:var(--ink)}
+.tstat h3 small{display:block;font-weight:500;color:var(--muted);font-size:.8rem;margin-bottom:2px}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.flow div{border-radius:12px;padding:10px 14px;display:grid;gap:2px}
+.flow .pro{background:var(--pro-soft);color:var(--pro)}
+.flow .con{background:var(--con-soft);color:var(--con)}
+.flow b{font-size:.9rem}
+.flow .num{font-size:1.9rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.flow .num small{font-size:.95rem;font-weight:600;opacity:.75;margin:0 .15em}
+.flow .d{font-size:.85rem;font-weight:700}
+.moves{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9em;color:var(--muted)}
+.moves b{color:var(--ink)}
 .mlist{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:.92em}
 .mlist li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mlist .real{font-weight:600;margin-left:.4em}
@@ -947,26 +964,43 @@ function stanceStats(players) {
   }
   return r;
 }
+// 학생이 토론한 주제: 학생이 고른 주제 → 방 주제 → 공통 주제
+function topicOfPlayer(u, p) { return (choose() && !S.assign?.[u] && myChoice(p)?.motion) || topicFor(S.assign?.[u]).motion; }
 function statsHTML() {
   const r = stanceStats(S.players);
   if (!r.answered) return `<h2>최종 입장 통계</h2><p class="empty">${stage() === 'end' ? '학생들이 최종 입장을 고르는 중이에요.' : '토론을 종료하면 학생들이 입장을 다시 고르고, 결과가 여기에 나와요.'}</p>`;
   const changed = r.p2c + r.c2p, base = r.keep + changed, pct = n => base ? Math.round(n / base * 100) : 0;
   const bar = (label, o) => { const t = o.pro + o.con || 1; return `<div class="sbar"><span>${label}</span><div class="bar2" role="img" aria-label="${label} 찬성 ${o.pro}명, 반대 ${o.con}명">
     <span class="pro" style="width:${o.pro / t * 100}%">${o.pro ? '찬성 ' + o.pro : ''}</span><span class="con" style="width:${o.con / t * 100}%">${o.con ? '반대 ' + o.con : ''}</span></div></div>`; };
-  const moved = Object.entries(S.players || {}).filter(([, p]) => stanceOf(p) && STANCE[p.final] && p.final !== p.stance);
+  // 주제별로 묶기
+  const groups = new Map();
+  for (const [u, p] of Object.entries(S.players || {})) {
+    const m = topicOfPlayer(u, p);
+    if (!groups.has(m)) groups.set(m, {});
+    groups.get(m)[u] = p;
+  }
+  const delta = (a, b) => b - a ? `${b > a ? '▲' : '▼'} ${Math.abs(b - a)}명 ${b > a ? '늘었어요' : '줄었어요'}` : '변화 없음';
+  const cards = [...groups.entries()].map(([m, ps], i) => {
+    const t = stanceStats(ps), moved = Object.entries(ps).filter(([, p]) => stanceOf(p) && STANCE[p.final] && p.final !== p.stance);
+    return `<article class="tstat"><h3><small>주제 ${i + 1} · 응답 ${t.answered} / ${t.total}명</small>${esc(m)}</h3>
+      <div class="flow">${['pro', 'con'].map(s => `<div class="${s}"><b>${STANCE[s]}</b>
+        <span class="num">${t.first[s]}<small>→</small>${t.final[s]}</span><span class="d">${delta(t.first[s], t.final[s])}</span></div>`).join('')}</div>
+      ${bar('처음', t.first)}${bar('최종', t.final)}
+      <div class="moves"><span>유지 <b>${t.keep}명</b></span><span>찬성 → 반대 <b>${t.p2c}명</b></span><span>반대 → 찬성 <b>${t.c2p}명</b></span>${t.none2 ? `<span>처음 미선택 → 선택 <b>${t.none2}명</b></span>` : ''}</div>
+      ${moved.length ? `<ul class="mlist">${moved.map(([u, p]) =>
+        `<li>${badge({ stance: p.stance })}→ ${badge({ stance: p.final })}${esc(p.alias)}${S.showReal ? `<span class="real">${esc(S.real?.[u] || '')}</span>` : ''}</li>`).join('')}</ul>` : ''}
+    </article>`;
+  }).join('');
   return `<h2>최종 입장 통계 <span class="status">응답 ${r.answered} / ${r.total}명</span></h2>
     <div class="stat-tiles">
-      <div><b>${r.keep}명</b><span>입장 유지 ${pct(r.keep)}%</span></div>
-      <div><b>${changed}명</b><span>입장 바꿈 ${pct(changed)}%</span></div>
+      <div><b>${r.keep}명</b><span>전체 입장 유지 ${pct(r.keep)}%</span></div>
+      <div><b>${changed}명</b><span>전체 입장 바꿈 ${pct(changed)}%</span></div>
       <div><b>${r.p2c}명</b><span>찬성 → 반대</span></div>
-      <div><b>${r.c2p}명</b><span>반대 → 찬성</span></div>
-      ${r.none2 ? `<div><b>${r.none2}명</b><span>처음 미선택 → 선택</span></div>` : ''}</div>
-    ${bar('처음', r.first)}${bar('최종', r.final)}
-    ${moved.length ? `<h3 style="font-size:1rem">입장을 바꾼 학생</h3><ul class="mlist">${moved.map(([u, p]) =>
-      `<li>${badge({ stance: p.stance })}→ ${badge({ stance: p.final })}${esc(p.alias)}${S.showReal ? `<span class="real">${esc(S.real?.[u] || '')}</span>` : ''}</li>`).join('')}</ul>` : ''}
-    <p class="status">비율은 처음 입장을 골랐고 최종 입장도 고른 학생 ${base}명 기준이에요.</p>`;
+      <div><b>${r.c2p}명</b><span>반대 → 찬성</span></div></div>
+    <h3 style="font-size:1.1rem;margin-top:8px">주제별 입장 변화</h3>
+    <div class="tstats">${cards}</div>
+    <p class="status">숫자는 처음 → 최종 인원이에요. 전체 비율은 처음 입장과 최종 입장을 모두 고른 학생 ${base}명 기준이에요.</p>`;
 }
-
 function renderTeacher() {
   if (!S.loaded.owner || !S.loaded.config) return;
   if (!S.owner) return show(errorView('토론방을 찾을 수 없어요', '입장 코드를 확인하거나 첫 화면에서 새 토론을 열어 주세요.'));
@@ -1007,7 +1041,8 @@ function teacherShell() {
         <button class="btn" id="qrbtn" data-act="qr">입장 QR</button>
         <button class="btn" id="aibtn" data-act="ai">AI 설정</button></div>
       <div class="row"><button class="btn primary" data-act="newRoom">새 토론 열기</button>
-        <button class="btn" data-act="logout">로그아웃</button></div>
+        <button class="btn" data-act="logout">로그아웃</button>
+        <button class="btn warn-line" data-act="deleteRoom" title="이 토론방의 기록을 서버에서 모두 지워요">토론방 삭제</button></div>
     </header>
     <section class="box" id="aibox" hidden><h2>AI 설정</h2>
       <p class="status">AI 주제 만들기와 세특 작성에 Google Gemini 무료 API 키를 써요. Google AI Studio(aistudio.google.com)에서 만든 키를 넣어 주세요. 키는 이 기기의 브라우저에만 저장되고 학생이나 다른 기기로 보내지지 않아요. 로그아웃하면 함께 지워져요.</p>
