@@ -13,8 +13,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://uzzint.github.io/science-debate/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- 글꼴: Pretendard (SIL OFL 1.1). 학교 망에서 외부 글꼴 사이트가 막혀도 보이게 이 사이트에 함께 올림 -->
+<link rel="stylesheet" href="fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <style>
 /* 교사 화면은 프로젝터용 넓은 격자, 학생 화면은 폰 한 손 채팅
    디자인: 스타벅스 스타일 (getdesign.md Starbucks DESIGN.md 참고) - 따뜻한 크림 배경, 4단계 초록, 알약 버튼, 12px 카드와 아주 옅은 그림자 */
@@ -42,7 +42,7 @@ h2{font-size:1.4rem;line-height:1.4;color:var(--brand)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.btn{border:1px solid var(--civic);background:transparent;color:var(--civic);border-radius:50px;padding:.5em 1.15em;cursor:pointer;font-weight:600;font-size:.9em;letter-spacing:-.01em;white-space:nowrap;transition:transform .2s ease,background .2s ease}
+.btn{text-decoration:none;display:inline-block;text-align:center;border:1px solid var(--civic);background:transparent;color:var(--civic);border-radius:50px;padding:.5em 1.15em;cursor:pointer;font-weight:600;font-size:.9em;letter-spacing:-.01em;white-space:nowrap;transition:transform .2s ease,background .2s ease}
 .btn:hover:not(:disabled){background:rgba(0,117,74,.06)}
 .btn:active:not(:disabled){transform:scale(.95)}
 .btn:disabled{background:var(--off-bg);border-color:transparent;color:var(--off-ink);cursor:default}
@@ -109,6 +109,17 @@ textarea{line-height:1.7}
 .inline-go{display:flex;gap:8px;align-items:stretch}
 .inline-go input{flex:1;min-width:0}
 .inline-go .btn{flex:none;font-size:1rem;padding:.55em 1.4em}
+.dash{max-width:1100px}
+.new-room{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end}
+.new-room > div{display:grid;gap:8px}
+@media (max-width:700px){.new-room{grid-template-columns:1fr}}
+.dash-group{display:grid;gap:10px;padding-top:6px}
+.dash-group + .dash-group{border-top:1px solid var(--line);padding-top:16px;margin-top:6px}
+.dash-group h3{font-size:1.1rem;color:var(--ink)}
+.dash-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.dash-room{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.dash-room > div:first-child{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dash-room b{font-size:1.5rem;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--brand)}
 .landing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 
 /* 학생 */
@@ -314,6 +325,7 @@ const $ = s => document.querySelector(s);
 const root = $('#app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.has('demo') || !FIREBASE_CONFIG.apiKey;
+const FONT_CSS = new URL('fonts/pretendard/pretendardvariable-dynamic-subset.css', location.href).href;
 const MINE_KEY = 'keyboard-debate-my-rooms' + (DEMO ? '-demo' : ''); // 이 기기에서 연 토론방 목록
 const ROOM = (params.get('room') || '').replace(/\D/g, '').slice(0, 6);
 const TEACHER = params.has('teacher');
@@ -551,7 +563,7 @@ function openTimerWin() {
   if (!w) return toast('새 창이 막혔어요. 주소창 오른쪽의 팝업 차단을 풀어 주세요.');
   timerWin = w;
   w.document.open();
-  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>타이머 · 과학 윤리 키보드 토론</title>
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>타이머 · 과학 윤리 키보드 토론</title><link rel="stylesheet" href="${FONT_CSS}">
 <style>html,body{margin:0;height:100%}body{background:#1E3932;color:#fff;font-family:"Pretendard Variable",Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;overflow:hidden}
 p{margin:0;font-size:min(4vw,6vh);font-weight:600;text-align:center;max-width:92vw}
 .timer{font-weight:700;font-variant-numeric:tabular-nums;line-height:1;font-size:min(30vw,55vh);padding:.04em .25em;border-radius:.12em;background:#D4E9E2;color:#00754A}
@@ -686,7 +698,7 @@ function demoStore() {
   $('#demo').hidden = !DEMO;
   let offT;
   store.onConnection(ok => { clearTimeout(offT); if (ok) $('#offline').hidden = true; else offT = setTimeout(() => $('#offline').hidden = false, 2500); });
-  if (!ROOM) return renderLanding();
+  if (!ROOM) return params.has('dash') ? renderDash() : renderLanding();
   const base = `rooms/${ROOM}`;
   // 학생은 자기 방 대화만 구독 (보안 규칙도 자기 방만 읽게 막음)
   for (const k of ['owner', 'state', 'config', 'players', 'assign', ...(TEACHER ? ['chats'] : [])])
@@ -710,11 +722,13 @@ function errorView(title, msg) {
   return `<section class="landing"><h1 class="display">${esc(title)}</h1><p class="lead">${esc(msg)}</p><p><a class="btn" href="?home=${Date.now()}${params.has('demo') ? '&demo' : ''}">첫 화면으로</a></p></section>`;
 }
 function myRooms() { try { return JSON.parse(localStorage.getItem(MINE_KEY)) || []; } catch { return []; } }
-function rememberRoom(code) {
-  const list = [{ code, at: Date.now() }, ...myRooms().filter(r => r.code !== code)].slice(0, 8);
+function rememberRoom(code, cls) {
+  const old = myRooms().find(r => r.code === code);
+  const list = [{ code, at: old?.at || Date.now(), cls: cls ?? old?.cls ?? '' }, ...myRooms().filter(r => r.code !== code)].slice(0, 40);
   try { localStorage.setItem(MINE_KEY, JSON.stringify(list)); } catch {}
 }
 // 첫 화면으로: 브라우저가 예전 첫 화면을 그대로 보여 주지 않게 주소에 시각을 붙여 새로 받아 옴
+function goDash() { location.href = location.pathname + '?dash=' + Date.now() + (params.has('demo') ? '&demo' : ''); }
 function goHome() { location.href = location.pathname + '?home=' + Date.now() + (params.has('demo') ? '&demo' : ''); }
 function go(q) { location.search = '?' + q + (params.has('demo') ? '&demo' : ''); }
 function joinURL() { return location.href.split('?')[0] + '?room=' + ROOM + (params.has('demo') ? '&demo' : ''); }
@@ -732,26 +746,61 @@ function renderLanding() {
         <label for="code">입장 코드 6자리</label>
         <div class="inline-go"><input id="code" inputmode="numeric" maxlength="6" autocomplete="off" required pattern="[0-9]{6}">
         <button class="btn primary">입장</button></div></form>
-      <form id="createForm" class="box"><h2>선생님</h2><p class="status">토론방을 새로 열면 입장 코드와 QR이 만들어져요.</p>
-        ${DEMO ? '<p class="status">체험 모드에서는 비밀번호 없이 열 수 있어요.</p><div class="inline-go"><button id="create" class="btn primary">새 토론 열기</button></div>'
-          : '<label for="tpw">선생님 비밀번호</label><div class="inline-go"><input id="tpw" type="password" inputmode="numeric" autocomplete="off" required><button id="create" class="btn primary">새 토론 열기</button></div>'}
-        ${myRooms().length ? `<h2 style="margin-top:18px">내가 연 토론</h2><p class="status">이 기기에서 연 토론방이에요. 눌러서 다시 관리해요.</p>
-          <div class="row">${myRooms().map(r => `<a class="btn" href="?teacher&room=${esc(r.code)}${params.has('demo') ? '&demo' : ''}">${esc(r.code)} · ${new Date(r.at).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })}</a>`).join('')}</div>` : ''}</form>
+      <section class="box"><h2>선생님</h2>
+        <div class="inline-go"><button class="btn primary" id="toDash">선생님 화면으로</button></div></section>
     </div></section>`);
   $('#join').onsubmit = e => { e.preventDefault(); go('room=' + $('#code').value); };
-  $('#createForm').onsubmit = e => { e.preventDefault(); createRoom($('#tpw')?.value.trim() || ''); };
+  $('#toDash').onclick = goDash;
+}
+
+/* ---------- 선생님 화면: 새 토론 열기 + 반별 내 토론방 ---------- */
+const STAGE_NAME = { join: '입장 중', debate: '토론 중', end: '종료' };
+function renderDash() {
+  const rooms = myRooms(), groups = new Map();
+  for (const r of rooms) { const k = r.cls || ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+  const keys = [...groups.keys()].sort((a, b) => !a - !b || a.localeCompare(b, 'ko', { numeric: true }));
+  const day = t => new Date(t).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
+  const link = c => `?teacher&room=${esc(c)}${params.has('demo') ? '&demo' : ''}`;
+  show(`<div class="teacher dash">
+    <header class="t-head"><div class="t-brand"><span class="display">과학 윤리 키보드 토론</span><span class="pill">선생님 화면</span></div>
+      <button class="btn" data-act="home">첫 화면으로</button></header>
+    <section class="box"><h2>새 토론 열기</h2>
+      <form id="createForm" class="new-room">
+        <div><label for="cls">반·수업 이름 <span class="status">(선택)</span></label>
+          <input id="cls" maxlength="30" list="clsList" placeholder="예: 2학년 3반 통합과학" autocomplete="off">
+          <datalist id="clsList">${keys.filter(Boolean).map(k => `<option value="${esc(k)}">`).join('')}</datalist></div>
+        ${DEMO ? '' : `<div><label for="tpw">선생님 비밀번호</label><input id="tpw" type="password" inputmode="numeric" autocomplete="off" required></div>`}
+        <button id="create" class="btn primary">새 토론 열기</button>
+      </form></section>
+    <section class="box"><h2>내 토론방</h2>
+      ${rooms.length ? keys.map(k => `<div class="dash-group"><h3>${k ? esc(k) : '반 이름 없음'} <span class="status">${groups.get(k).length}개</span></h3>
+        <div class="dash-rooms">${groups.get(k).map(r => `<div class="dash-room" data-code="${esc(r.code)}">
+          <div><span class="status">${day(r.at)}</span><b>${esc(r.code)}</b><span class="badge" data-st="${esc(r.code)}">확인 중</span></div>
+          <div class="row"><a class="btn primary" href="${link(r.code)}">열기</a>
+            <button class="btn" data-act="renameRoom" data-code="${esc(r.code)}">반 이름</button>
+            <button class="btn" data-act="forgetRoom" data-code="${esc(r.code)}">목록에서 빼기</button></div></div>`).join('')}</div></div>`).join('')
+        : '<p class="empty">아직 연 토론방이 없어요. 위에서 새 토론을 열어 주세요.</p>'}
+      <p class="status">이 기기와 브라우저에서 연 토론방만 보여요. "목록에서 빼기"는 목록에서만 지우고, 서버의 기록은 그 방에 들어가 "토론방 삭제"로 지워요.</p></section></div>`);
+  $('#createForm').onsubmit = e => { e.preventDefault(); createRoom($('#tpw')?.value.trim() || '', $('#cls').value.trim()); };
+  // 방마다 지금 단계 표시, 지워진 방은 알려 줌
+  for (const r of rooms) {
+    store.on(`rooms/${r.code}/state`, v => { const el = root.querySelector(`[data-st="${r.code}"]`); if (el && v) el.textContent = STAGE_NAME[v.stage] || '입장 중'; });
+    store.on(`rooms/${r.code}/owner`, v => { const el = root.querySelector(`[data-st="${r.code}"]`); if (!el) return;
+      if (!v) { el.textContent = '삭제됨'; el.className = 'badge con'; root.querySelector(`[data-code="${r.code}"] a.btn`)?.remove(); }
+      else if (v !== store.uid) { el.textContent = '이 기기에서 관리 불가'; el.className = 'badge con'; } });
+  }
 }
 
 // 비밀번호는 코드에 없음: 보안 규칙이 서버에 저장된 값(teacherKey)과 비교해서 맞을 때만 방을 만들게 함
-async function createRoom(pw) {
+async function createRoom(pw, cls = '') {
   const btn = $('#create'); btn.disabled = true;
   for (let i = 0; i < 2; i++) {
     const code = String(Math.floor(100000 + Math.random() * 900000));
     try {
       await store.update(`rooms/${code}`, DEMO ? { owner: store.uid } : { owner: store.uid, key: pw });
-      await store.set(`rooms/${code}/config`, { topic: { motion: PRESETS[0].motion, background: PRESETS[0].background }, banned: DEFAULT_BANNED });
+      await store.set(`rooms/${code}/config`, { topic: { motion: PRESETS[0].motion, background: PRESETS[0].background }, banned: DEFAULT_BANNED, ...(cls ? { label: cls } : {}) });
       await store.set(`rooms/${code}/state`, { stage: 'join' });
-      rememberRoom(code);
+      rememberRoom(code, cls);
       try { localStorage.removeItem(LIB_KEY); } catch {} // 새 토론방은 AI로 만든 주제 없이 시작 (교과서 주제는 그대로)
       return go(`teacher&room=${code}`);
     } catch {}
@@ -1007,7 +1056,7 @@ function renderTeacher() {
   if (!S.loaded.owner || !S.loaded.config) return;
   if (!S.owner) return show(errorView('토론방을 찾을 수 없어요', '입장 코드를 확인하거나 첫 화면에서 새 토론을 열어 주세요.'));
   if (S.owner !== store.uid) return show(errorView('이 기기에서는 관리할 수 없는 토론방이에요', '토론방을 만든 기기와 브라우저에서만 선생님 화면을 열 수 있어요. 로그아웃한 뒤에는 다시 관리할 수 없어요.'));
-  if (!myRooms().some(r => r.code === ROOM)) rememberRoom(ROOM);
+  if (!myRooms().some(r => r.code === ROOM)) rememberRoom(ROOM, S.config?.label || '');
   if (!$('#t-main')) teacherShell();
   S.view ||= STAGE_VIEW[stage()];
   const live = STAGE_VIEW[stage()];
@@ -1038,11 +1087,11 @@ function renderTeacher() {
 function teacherShell() {
   show(`<div class="teacher">
     <header class="t-head">
-      <div class="t-brand"><span class="display">과학 윤리 키보드 토론</span>
+      <div class="t-brand"><span class="display">과학 윤리 키보드 토론</span>${S.config?.label ? `<span class="pill"><b>${esc(S.config.label)}</b></span>` : ''}
         <span class="pill">입장 코드 <b>${esc(ROOM)}</b></span>
         <button class="btn" id="qrbtn" data-act="qr">입장 QR</button>
         <button class="btn" id="aibtn" data-act="ai">AI 설정</button></div>
-      <div class="row"><button class="btn primary" data-act="newRoom">새 토론 열기</button>
+      <div class="row"><button class="btn primary" data-act="newRoom">내 토론방 · 새 토론</button>
         <button class="btn" data-act="logout">로그아웃</button>
         <button class="btn warn-line" data-act="deleteRoom" title="이 토론방의 기록을 서버에서 모두 지워요">토론방 삭제</button></div>
     </header>
@@ -1055,7 +1104,7 @@ function teacherShell() {
       <p class="status" id="aiSt"></p></section>
     <section class="box qrbox" id="qrbox" hidden>${qrImg()}
       <div><p class="eyebrow">입장 코드</p><p class="code">${esc(ROOM)}</p><p class="url">${esc(joinURL())}</p>
-        <div class="row qr-btns"><button class="btn primary" data-act="qrFull">전체 화면으로 크게</button></div>
+        <div class="row qr-btns"><button class="btn primary" data-act="qrFull">새 창에 크게 보기</button></div>
         <button class="btn qr-close" data-act="qrFull">원래 화면으로 (Esc)</button></div></section>
     <nav class="tabs" role="tablist" aria-label="화면 이동">
       <button role="tab" data-act="view" data-v="setup">1 입장 선택·방 배정 <span class="live idle" hidden>지금 단계</span></button>
@@ -1516,10 +1565,23 @@ const sendNotice = (text, phase) => setState({ notice: { text, phase, id: Date.n
 const ACTS = {
   view: b => { S.view = b.dataset.v; render(); },
   qr: () => { S.qrOpen = !S.qrOpen; render(); },
-  qrFull: () => {
-    const box = $('#qrbox'), on = !box.classList.contains('qr-full');
-    box.classList.toggle('qr-full', on);
-    if (on) box.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  qrFull: () => { // 새 창에 QR과 입장 코드를 크게 (교실 화면으로 옮겨 씀)
+    const w = open('', 'kbd-qr-' + ROOM, 'popup,width=1100,height=700');
+    if (!w) return toast('새 창이 막혔어요. 주소창 오른쪽의 팝업 차단을 풀어 주세요.');
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>입장 QR · ${esc(ROOM)}</title><link rel="stylesheet" href="${FONT_CSS}">
+<style>html,body{margin:0;height:100%}body{background:#fff;color:rgba(0,0,0,.87);font-family:"Pretendard Variable",Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:flex;align-items:center;justify-content:center;gap:5vw;padding:4vh 4vw;box-sizing:border-box;overflow:hidden}
+img{width:min(80vh,46vw);height:min(80vh,46vw);image-rendering:pixelated;flex:none}
+.t{display:grid;gap:1.5vh}.e{font-size:min(3vw,4.5vh);color:rgba(0,0,0,.58);margin:0}
+.c{font-size:min(10vw,21vh);font-weight:700;letter-spacing:.02em;color:#006241;line-height:1;margin:0;font-variant-numeric:tabular-nums}
+.u{font-size:min(1.6vw,2.6vh);margin:0;word-break:break-all;max-width:40vw}
+button{justify-self:start;font:inherit;font-size:16px;font-weight:600;padding:10px 22px;border-radius:50px;border:1px solid #00754A;background:#fff;color:#00754A;cursor:pointer;margin-top:2vh}
+:fullscreen button{display:none}
+@media (max-aspect-ratio:1/1){body{flex-direction:column;text-align:center}img{width:min(55vh,86vw);height:min(55vh,86vw)}.u{max-width:90vw}button{justify-self:center}}</style></head>
+<body>${qrImg()}<div class="t"><p class="e">입장 코드</p><p class="c">${esc(ROOM)}</p><p class="u">${esc(joinURL())}</p><button id="fs">전체 화면 (더블클릭)</button></div></body></html>`);
+    w.document.close();
+    const fs = () => w.document.fullscreenElement ? w.document.exitFullscreen() : w.document.documentElement.requestFullscreen?.();
+    w.document.getElementById('fs').onclick = fs; w.document.ondblclick = fs; w.focus();
   },
   ai: () => { S.aiOpen = !S.aiOpen; render(); if (S.aiOpen) $('#aikey').focus(); },
   // 형식으로 거르지 않고, 저장할 때 Google에 실제로 물어봐서 쓸 수 있는 키인지 확인
@@ -1581,11 +1643,22 @@ const ACTS = {
     catch { return toast('지우지 못했어요. 새 보안 규칙을 올렸는지 확인해 주세요.'); }
     try { localStorage.setItem(MINE_KEY, JSON.stringify(myRooms().filter(r => r.code !== ROOM))); localStorage.removeItem(LIB_KEY); } catch {}
     alert('토론방을 지웠어요. 서버에 이 방의 기록이 남아 있지 않아요.');
-    goHome();
+    goDash();
   },
-  newRoom: () => { // 로그인은 그대로 두고 첫 화면으로: 이 토론방은 아래 "내가 연 토론"에서 다시 열 수 있음
-    if (!confirm('새 토론방을 만들러 첫 화면으로 가요.\n\n지금 토론방은 그대로 남아 있어요. 첫 화면 아래쪽 "내가 연 토론"에서 입장 코드를 누르면 다시 돌아올 수 있어요.')) return;
-    goHome();
+  newRoom: () => goDash(), // 로그인은 그대로: 선생님 화면에서 새 토론을 열거나 다른 반 토론방을 엶
+  home: () => goHome(),
+  renameRoom: async b => {
+    const code = b.dataset.code, r = myRooms().find(x => x.code === code);
+    const v = prompt('반·수업 이름을 넣어 주세요. (예: 2학년 3반 통합과학)', r?.cls || '');
+    if (v === null) return;
+    rememberRoom(code, v.trim().slice(0, 30));
+    try { await store.set(`rooms/${code}/config/label`, v.trim().slice(0, 30) || null); } catch {}
+    renderDash();
+  },
+  forgetRoom: b => {
+    if (!confirm('이 토론방을 목록에서만 빼요. 서버의 기록은 지워지지 않아요. 뺄까요?')) return;
+    try { localStorage.setItem(MINE_KEY, JSON.stringify(myRooms().filter(r => r.code !== b.dataset.code))); } catch {}
+    renderDash();
   },
   logout: async () => {
     if (!confirm('로그아웃하면 이 기기에서 이 토론방을 다시 관리할 수 없어요. 학생 본명, 통계, 세특, 메시지 삭제도 더 볼 수 없고, 이 기기에 저장한 AI API 키도 지워져요. 엑셀 내보내기를 먼저 해 두세요.\n\n로그아웃할까요?')) return;
